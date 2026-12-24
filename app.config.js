@@ -1,5 +1,7 @@
 const pkg = require("./package.json");
 
+const EAS_PROJECT_ID = process.env.EAS_PROJECT_ID || "fad50618-d464-4ad9-846b-db0728f5e4d2";
+
 export default {
   expo: {
     name: "Spinkify",
@@ -58,8 +60,10 @@ export default {
     experiments: {
       typedRoutes: true,
     },
-    extra: process.env.EAS_PROJECT_ID
-      ? { eas: { projectId: process.env.EAS_PROJECT_ID } }
-      : {},
+    extra: {
+      eas: {
+        projectId: EAS_PROJECT_ID,
+      },
+    },
   },
 };
