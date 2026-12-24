@@ -1,17 +1,5 @@
 import { Platform } from "react-native";
-import * as FileSystem from "expo-file-system/legacy";
-import * as IntentLauncher from "expo-intent-launcher";
-
-const FLAG_GRANT_READ_URI_PERMISSION = 1;
-
-function decodeFileName(uri: string): string {
-  try {
-    const decoded = decodeURIComponent(uri);
-    return decoded.split(/[/:]/).pop() || "imagen";
-  } catch {
-    return "imagen";
-  }
-}
+import { Directory, File, Paths } from "expo-file-system";
 
 /**
  * On web, opens a native file input and returns a compressed JPEG data URL.
@@ -89,17 +77,13 @@ async function pickWebCoverImage(): Promise<string | null> {
   });
 }
 
-/**
- * Copies a content:// or file:// image URI into Spinkify's private documentDirectory.
- */
-async function persistAndroidCoverImage(sourceUri: string): Promise<string> {
-  const baseDir = `${FileSystem.documentDirectory ?? ""}playlist-covers/`;
-  await FileSystem.makeDirectoryAsync(baseDir, { intermediates: true });
-  const extMatch = decodeFileName(sourceUri).match(/\.(jpe?g|png|webp)$/i);
-  const ext = extMatch ? extMatch[1].toLowerCase() : "jpg";
-  const destUri = `${baseDir}pl-${Date.now()}.${ext}`;
-  await FileSystem.copyAsync({ from: sourceUri, to: destUri });
-  return destUri;
+function getSafeExtension(file: { type?: string | null; name?: string | null; uri?: string }): string {
+  const fromName = (file.name ?? file.uri ?? "").match(/\.(jpe?g|png|webp)$/i)?.[0]?.toLowerCase();
+  if (fromName) return fromName;
+  const type = file.type?.toLowerCase() ?? "";
+  if (type.includes("png")) return ".png";
+  if (type.includes("webp")) return ".webp";
+  return ".jpg";
 }
 
 /**
@@ -111,15 +95,31 @@ export async function pickPlaylistCoverImage(): Promise<string | null> {
   }
   if (Platform.OS !== "android") return null;
 
-  const result = await IntentLauncher.startActivityAsync("android.intent.action.GET_CONTENT", {
-    type: "image/*",
-    category: "android.intent.category.OPENABLE",
-    flags: FLAG_GRANT_READ_URI_PERMISSION,
-  });
-
-  if (result.resultCode !== IntentLauncher.ResultCode.Success || !result.data) {
-    return null;
+  let pickedRaw: Awaited<ReturnType<typeof File.pickFileAsync>>;
+  try {
+    pickedRaw = await File.pickFileAsync(undefined, "image/*");
+  } catch (err) {
+    const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+    if (msg.includes("cancel")) {
+      return null;
+    }
+    throw err;
   }
 
-  return persistAndroidCoverImage(result.data);
+  const picked = Array.isArray(pickedRaw) ? pickedRaw[0] : pickedRaw;
+  if (!picked) return null;
+
+  const coversDir = new Directory(Paths.document, "playlist-covers");
+  coversDir.create({ intermediates: true, idempotent: true });
+
+  const dest = new File(coversDir, `pl-${Date.now()}${getSafeExtension(picked)}`);
+  try {
+    picked.copy(dest);
+  } catch {
+    const bytes = await picked.bytes();
+    dest.create({ intermediates: true, overwrite: true });
+    dest.write(bytes);
+  }
+
+  return dest.uri;
 }
