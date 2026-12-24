@@ -487,11 +487,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.sageDeep,
   },
   chipsRow: {
-    gap: 9,
+    gap: 8,
     paddingVertical: 2,
   },
   chip: {
-    paddingHorizontal: 18,
+    paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
     borderWidth: 1,

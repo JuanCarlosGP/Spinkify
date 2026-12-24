@@ -7,8 +7,6 @@ import {
   BearAvatarIcon,
   BellIcon,
   FlowerIcon,
-  SproutIcon,
-  SunIcon,
 } from "@/components/icons/kawaii-icons";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
 import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
@@ -26,7 +24,7 @@ import { triggerUiHaptic } from "@/lib/ui-haptics";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { userName, folders, tracks, playlists, recentTracks } = useLibrary();
+  const { folders, tracks, playlists, recentTracks } = useLibrary();
   const { currentTrack, playing, playTracks, playTrack, togglePlay } = usePlayer();
   const [foldersOpen, setFoldersOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -38,16 +36,53 @@ export default function HomeScreen() {
 
   return (
     <Screen>
-      {/* Cabecera */}
+      {/* Cabecera compacta con buscador y accesos */}
       <ScreenHeader
         left={
-          <>
-            <Text numberOfLines={1} style={styles.greeting}>
-              ¡Hola, {userName}!
-            </Text>
-            <SunIcon size={24} />
-            <SproutIcon size={22} />
-          </>
+          <View style={[styles.searchBar, shadows.soft]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Buscar canciones, playlists, artistas"
+              onPress={() => {
+                triggerUiHaptic();
+                router.push("/search");
+              }}
+              style={({ pressed }) => [
+                styles.searchTap,
+                webInteractiveStyle(),
+                { opacity: pressed ? 0.85 : 1 },
+              ]}
+            >
+              <Search color={colors.taupe} size={17} strokeWidth={1.85} />
+              <Text numberOfLines={1} style={styles.searchPlaceholder}>
+                Buscar canciones, playlists...
+              </Text>
+            </Pressable>
+            <View style={styles.searchRight}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Búsqueda rápida"
+                hitSlop={6}
+                onPress={() => {
+                  triggerUiHaptic();
+                  router.push("/search");
+                }}
+              >
+                <Mic color={colors.taupe} size={16} strokeWidth={1.8} />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Carpetas locales"
+                hitSlop={8}
+                onPress={() => {
+                  triggerUiHaptic();
+                  setFoldersOpen(true);
+                }}
+              >
+                <SlidersHorizontal color={colors.taupe} size={16} strokeWidth={1.8} />
+              </Pressable>
+            </View>
+          </View>
         }
         right={
           <>
@@ -77,52 +112,6 @@ export default function HomeScreen() {
           </>
         }
       />
-
-      {/* Buscador píldora */}
-      <View style={[styles.searchBar, shadows.soft]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Buscar canciones, playlists, artistas"
-          onPress={() => {
-            triggerUiHaptic();
-            router.push("/search");
-          }}
-          style={({ pressed }) => [
-            styles.searchTap,
-            webInteractiveStyle(),
-            { opacity: pressed ? 0.85 : 1 },
-          ]}
-        >
-          <Search color={colors.taupe} size={18} strokeWidth={1.85} />
-          <Text numberOfLines={1} style={styles.searchPlaceholder}>
-            Buscar canciones, playlists, artistas...
-          </Text>
-        </Pressable>
-        <View style={styles.searchRight}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Búsqueda rápida"
-            hitSlop={6}
-            onPress={() => {
-              triggerUiHaptic();
-              router.push("/search");
-            }}
-          >
-            <Mic color={colors.taupe} size={17} strokeWidth={1.8} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Carpetas locales"
-            hitSlop={8}
-            onPress={() => {
-              triggerUiHaptic();
-              setFoldersOpen(true);
-            }}
-          >
-            <SlidersHorizontal color={colors.taupe} size={17} strokeWidth={1.8} />
-          </Pressable>
-        </View>
-      </View>
 
       {/* Para ti hoy */}
       <View style={styles.section}>
@@ -293,31 +282,6 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  greetingWrap: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-  greeting: {
-    fontFamily: fonts.sansExtraBold,
-    fontSize: 27,
-    lineHeight: 33,
-    letterSpacing: -0.3,
-    color: colors.ink,
-    flexShrink: 1,
-  },
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
   bellBtn: {
     width: 38,
     height: 38,
@@ -326,33 +290,35 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   searchBar: {
+    flex: 1,
+    minWidth: 0,
+    height: 42,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
     backgroundColor: colors.card,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: colors.border,
-    paddingHorizontal: 15,
-    paddingVertical: 11,
+    paddingHorizontal: 13,
   },
   searchTap: {
     flex: 1,
     minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 8,
   },
   searchPlaceholder: {
     flex: 1,
     fontFamily: fonts.sans,
-    fontSize: 14,
+    fontSize: 13.5,
     color: colors.taupe,
   },
   searchRight: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
   },
   section: {
     gap: 11,

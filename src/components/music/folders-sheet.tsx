@@ -5,7 +5,6 @@ import {
   StyleSheet,
   Switch,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { FolderPlus, RefreshCw, Trash2 } from "lucide-react-native";
@@ -31,13 +30,10 @@ export function FoldersSheet({
     scanning,
     includeDemo,
     setIncludeDemo,
-    userName,
-    setUserName,
     addFolder,
     removeFolder,
     rescanFolders,
   } = useLibrary();
-  const [nameDraft, setNameDraft] = useState(userName);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   async function handleAddFolder() {
@@ -162,37 +158,6 @@ export function FoldersSheet({
               trackColor={{ false: colors.border, true: colors.sage }}
               thumbColor={colors.card}
             />
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.nameBox}>
-            <Text style={type.itemTitle}>Nombre del saludo</Text>
-            <View style={styles.nameRow}>
-              <TextInput
-                value={nameDraft}
-                onChangeText={setNameDraft}
-                placeholder="Osito"
-                placeholderTextColor={colors.taupe}
-                style={styles.input}
-                returnKeyType="done"
-                onSubmitEditing={() => setUserName(nameDraft)}
-              />
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => {
-                  triggerUiHaptic();
-                  setUserName(nameDraft);
-                  setFeedback("Saludo actualizado.");
-                }}
-                style={({ pressed }) => [
-                  styles.saveNameBtn,
-                  { opacity: pressed ? 0.85 : 1 },
-                ]}
-              >
-                <Text style={styles.saveNameText}>Guardar</Text>
-              </Pressable>
-            </View>
           </View>
         </View>
 
