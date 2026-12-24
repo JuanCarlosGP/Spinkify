@@ -18,7 +18,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
-import { BearNoteIcon, HeartIcon } from "@/components/icons/kawaii-icons";
+import { BearCassetteIcon, HeartIcon } from "@/components/icons/kawaii-icons";
 import { FoldersSheet } from "@/components/music/folders-sheet";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
@@ -123,7 +123,7 @@ export default function LibraryScreen() {
       <ScreenHeader
         left={
           <>
-            <BearNoteIcon size={32} />
+            <BearCassetteIcon size={34} />
             <Text numberOfLines={1} style={type.pageTitle}>
               Mi Música
             </Text>
