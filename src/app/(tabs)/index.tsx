@@ -121,7 +121,7 @@ export default function HomeScreen() {
         >
           <Search color={colors.taupe} size={18} strokeWidth={1.85} />
           <Text numberOfLines={1} style={styles.searchPlaceholder}>
-            Buscar canciones, playlists, artistas...
+            Buscar canciones o playlists...
           </Text>
         </Pressable>
         <View style={styles.searchRight}>

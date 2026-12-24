@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ChevronLeft, Play, Shuffle } from "lucide-react-native";
+import { ChevronLeft, Pencil, Play, Shuffle } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
+import { PlaylistEditSheet } from "@/components/music/playlist-edit-sheet";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
 import { Screen } from "@/components/ui/screen";
@@ -18,9 +19,14 @@ export default function CollectionDetailScreen() {
   const { albums, playlists, tracks, isFavorite, toggleFavorite } = useLibrary();
   const { currentTrack, playing, playTracks, playTrack, togglePlay } = usePlayer();
   const [actionTrack, setActionTrack] = useState<Track | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
 
   const id = String(params.id ?? "");
   const kind = String(params.kind ?? "album");
+  const currentPlaylist = useMemo(
+    () => (kind === "playlist" ? playlists.find((item) => item.id === id) ?? null : null),
+    [id, kind, playlists],
+  );
 
   const detail = useMemo(() => {
     if (kind === "playlist") {
@@ -77,7 +83,21 @@ export default function CollectionDetailScreen() {
         <Text style={type.label}>
           {kind === "playlist" ? "Playlist" : kind === "artist" ? "Artista" : "Álbum"}
         </Text>
-        <View style={styles.spacer} />
+        {currentPlaylist?.id.startsWith("pl:") ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Editar playlist"
+            onPress={() => {
+              triggerUiHaptic();
+              setEditOpen(true);
+            }}
+            style={[styles.backBtn, shadows.soft]}
+          >
+            <Pencil color={colors.ink} size={18} strokeWidth={2} />
+          </Pressable>
+        ) : (
+          <View style={styles.spacer} />
+        )}
       </View>
 
       <View style={styles.heroBox}>
@@ -149,7 +169,20 @@ export default function CollectionDetailScreen() {
         })}
       </View>
 
-      <TrackActionsSheet track={actionTrack} onClose={() => setActionTrack(null)} />
+      <TrackActionsSheet
+        track={actionTrack}
+        playlistId={currentPlaylist?.id}
+        onClose={() => setActionTrack(null)}
+      />
+      <PlaylistEditSheet
+        open={editOpen}
+        playlist={currentPlaylist}
+        onOpenChange={setEditOpen}
+        onDeleted={() => {
+          if (router.canGoBack()) router.back();
+          else router.replace("/library");
+        }}
+      />
     </Screen>
   );
 }

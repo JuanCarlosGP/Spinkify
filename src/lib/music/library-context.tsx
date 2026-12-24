@@ -16,7 +16,7 @@ import {
   pickCozyArt,
 } from "@/lib/music/demo-catalog";
 import { pickMusicFolder, scanLocalFolders } from "@/lib/music/local-scanner";
-import type { Album, Artist, LocalFolder, Playlist, Track } from "@/lib/music/types";
+import type { Album, Artist, CozyArtKind, LocalFolder, Playlist, Track } from "@/lib/music/types";
 
 const STORAGE_KEY = "spinkify.library.v1";
 
@@ -61,8 +61,14 @@ type LibraryContextValue = {
   toggleFavorite: (trackId: string) => void;
   isFavorite: (trackId: string) => boolean;
   recordRecent: (trackId: string) => void;
-  createPlaylist: (name: string, subtitle?: string) => Playlist;
+  createPlaylist: (name: string, subtitle?: string, artKind?: CozyArtKind) => Playlist;
+  updatePlaylist: (
+    playlistId: string,
+    patch: { name?: string; subtitle?: string; artKind?: CozyArtKind },
+  ) => void;
+  deletePlaylist: (playlistId: string) => void;
   addTrackToPlaylist: (playlistId: string, trackId: string) => void;
+  removeTrackFromPlaylist: (playlistId: string, trackId: string) => void;
   getLyrics: (track: Track) => string;
   saveLyrics: (trackId: string, text: string) => void;
 };
@@ -221,13 +227,14 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   );
 
   const createPlaylist = useCallback(
-    (name: string, subtitle = "Mi carpeta") => {
+    (name: string, subtitle = "Mi playlist", artKind?: CozyArtKind) => {
+      const cleanName = name.trim() || "Nueva playlist";
       const playlist: Playlist = {
         id: `pl:${Date.now()}`,
-        name: name.trim() || "Nueva playlist",
+        name: cleanName,
         subtitle: subtitle.trim() || "Local",
         trackIds: [],
-        artKind: pickCozyArt(name),
+        artKind: artKind ?? pickCozyArt(cleanName),
         createdAt: Date.now(),
       };
       updatePersisted((prev) => ({
@@ -239,6 +246,40 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     [updatePersisted],
   );
 
+  const updatePlaylist = useCallback(
+    (
+      playlistId: string,
+      patch: { name?: string; subtitle?: string; artKind?: CozyArtKind },
+    ) => {
+      updatePersisted((prev) => ({
+        ...prev,
+        customPlaylists: prev.customPlaylists.map((pl) =>
+          pl.id === playlistId
+            ? {
+                ...pl,
+                ...(patch.name !== undefined ? { name: patch.name.trim() || pl.name } : null),
+                ...(patch.subtitle !== undefined
+                  ? { subtitle: patch.subtitle.trim() || "Local" }
+                  : null),
+                ...(patch.artKind !== undefined ? { artKind: patch.artKind } : null),
+              }
+            : pl,
+        ),
+      }));
+    },
+    [updatePersisted],
+  );
+
+  const deletePlaylist = useCallback(
+    (playlistId: string) => {
+      updatePersisted((prev) => ({
+        ...prev,
+        customPlaylists: prev.customPlaylists.filter((pl) => pl.id !== playlistId),
+      }));
+    },
+    [updatePersisted],
+  );
+
   const addTrackToPlaylist = useCallback(
     (playlistId: string, trackId: string) => {
       updatePersisted((prev) => ({
@@ -246,6 +287,20 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         customPlaylists: prev.customPlaylists.map((pl) =>
           pl.id === playlistId && !pl.trackIds.includes(trackId)
             ? { ...pl, trackIds: [...pl.trackIds, trackId] }
+            : pl,
+        ),
+      }));
+    },
+    [updatePersisted],
+  );
+
+  const removeTrackFromPlaylist = useCallback(
+    (playlistId: string, trackId: string) => {
+      updatePersisted((prev) => ({
+        ...prev,
+        customPlaylists: prev.customPlaylists.map((pl) =>
+          pl.id === playlistId
+            ? { ...pl, trackIds: pl.trackIds.filter((id) => id !== trackId) }
             : pl,
         ),
       }));
@@ -344,7 +399,10 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       isFavorite,
       recordRecent,
       createPlaylist,
+      updatePlaylist,
+      deletePlaylist,
       addTrackToPlaylist,
+      removeTrackFromPlaylist,
       getLyrics,
       saveLyrics,
     }),
@@ -354,6 +412,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       albums,
       artists,
       createPlaylist,
+      deletePlaylist,
       favoriteIds,
       favoriteTracks,
       getLyrics,
@@ -366,6 +425,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       recentTracks,
       recordRecent,
       removeFolder,
+      removeTrackFromPlaylist,
       rescanFolders,
       saveLyrics,
       scanning,
@@ -373,6 +433,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       setUserName,
       toggleFavorite,
       tracks,
+      updatePlaylist,
     ],
   );
 

@@ -16,18 +16,17 @@ import type { Track } from "@/lib/music/types";
 import { colors, fonts, shadows, type } from "@/lib/theme";
 import { triggerUiHaptic } from "@/lib/ui-haptics";
 
-type Scope = "all" | "tracks" | "albums" | "playlists";
+type Scope = "all" | "tracks" | "playlists";
 
 const SCOPES: { key: Scope; label: string }[] = [
   { key: "all", label: "Todo" },
   { key: "tracks", label: "Canciones" },
-  { key: "albums", label: "Álbumes" },
   { key: "playlists", label: "Playlists" },
 ];
 
 export default function SearchScreen() {
   const router = useRouter();
-  const { tracks, albums, playlists, isFavorite, toggleFavorite } = useLibrary();
+  const { tracks, playlists, isFavorite, toggleFavorite } = useLibrary();
   const { currentTrack, playing, playTrack, togglePlay } = usePlayer();
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<Scope>("all");
@@ -42,11 +41,6 @@ export default function SearchScreen() {
       `${t.title} ${t.artistName} ${t.albumName}`.toLowerCase().includes(q),
     );
   }, [q, tracks]);
-
-  const matchingAlbums = useMemo(() => {
-    if (!q) return albums;
-    return albums.filter((a) => `${a.name} ${a.artistName}`.toLowerCase().includes(q));
-  }, [albums, q]);
 
   const matchingPlaylists = useMemo(() => {
     if (!q) return playlists;
@@ -89,7 +83,7 @@ export default function SearchScreen() {
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Canciones, álbumes, artistas o carpetas..."
+          placeholder="Canciones o playlists..."
           placeholderTextColor={colors.taupe}
           style={styles.input}
           returnKeyType="search"
@@ -129,46 +123,6 @@ export default function SearchScreen() {
           );
         })}
       </ScrollView>
-
-      {(scope === "all" || scope === "albums") && matchingAlbums.length > 0 ? (
-        <View style={styles.section}>
-          <Text style={type.sectionTitle}>Álbumes ({matchingAlbums.length})</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.cardsRow}
-          >
-            {matchingAlbums.map((album) => (
-              <Pressable
-                key={album.id}
-                accessibilityRole="button"
-                onPress={() => {
-                  triggerUiHaptic();
-                  router.push({
-                    pathname: "/collection/[id]",
-                    params: { id: album.id, kind: "album" },
-                  });
-                }}
-                style={styles.cardItem}
-              >
-                <CozyCover
-                  coverUri={album.coverUri}
-                  artKind={album.artKind}
-                  size={104}
-                  radius={16}
-                  style={shadows.soft}
-                />
-                <Text numberOfLines={1} style={styles.cardTitle}>
-                  {album.name}
-                </Text>
-                <Text numberOfLines={1} style={type.meta}>
-                  {album.artistName}
-                </Text>
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-      ) : null}
 
       {(scope === "all" || scope === "playlists") && matchingPlaylists.length > 0 ? (
         <View style={styles.section}>

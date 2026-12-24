@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { ListPlus, Play, Plus } from "lucide-react-native";
+import { ListPlus, Play, Plus, Trash2 } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
 import { HeartIcon } from "@/components/icons/kawaii-icons";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
@@ -13,12 +13,21 @@ import { triggerUiHaptic } from "@/lib/ui-haptics";
 
 export function TrackActionsSheet({
   track,
+  playlistId,
   onClose,
 }: {
   track: Track | null;
+  playlistId?: string;
   onClose: () => void;
 }) {
-  const { playlists, isFavorite, toggleFavorite, createPlaylist, addTrackToPlaylist } = useLibrary();
+  const {
+    playlists,
+    isFavorite,
+    toggleFavorite,
+    createPlaylist,
+    addTrackToPlaylist,
+    removeTrackFromPlaylist,
+  } = useLibrary();
   const { playTrack, addToQueue } = usePlayer();
   const [newPlaylistName, setNewPlaylistName] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -97,6 +106,23 @@ export function TrackActionsSheet({
                 {fav ? "Quitar de Favoritos" : "Guardar en Favoritos"}
               </Text>
             </Pressable>
+
+            {playlistId && playlistId.startsWith("pl:") ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  triggerUiHaptic();
+                  removeTrackFromPlaylist(playlistId, track.id);
+                  onClose();
+                }}
+                style={styles.actionRow}
+              >
+                <Trash2 color={colors.danger} size={19} strokeWidth={1.85} />
+                <Text style={[type.itemTitle, { color: colors.danger }]}>
+                  Quitar de esta playlist
+                </Text>
+              </Pressable>
+            ) : null}
           </View>
 
           <View style={styles.playlistBox}>
