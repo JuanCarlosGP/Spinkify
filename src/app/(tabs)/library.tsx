@@ -115,7 +115,7 @@ export default function LibraryScreen() {
               accessibilityLabel="Buscar en mi música"
               onPress={() => {
                 triggerUiHaptic();
-                router.push("/search");
+                router.push({ pathname: "/search", params: { focus: String(Date.now()) } });
               }}
               style={({ pressed }) => [
                 styles.squareBtn,
