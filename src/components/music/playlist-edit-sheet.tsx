@@ -83,9 +83,12 @@ export function PlaylistEditSheet({
       setConfirmDelete(true);
       return;
     }
-    deletePlaylist(playlist.id);
+    const targetId = playlist.id;
     onOpenChange(false);
-    onDeleted?.();
+    setTimeout(() => {
+      deletePlaylist(targetId);
+      onDeleted?.();
+    }, 240);
   }
 
   return (

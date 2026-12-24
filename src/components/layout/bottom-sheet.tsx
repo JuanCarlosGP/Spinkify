@@ -136,10 +136,20 @@ export function BottomSheet({
 
     if (dragCloseActiveRef.current) return;
 
-    animateClose(() => {
+    let settled = false;
+    const finishClose = () => {
+      if (settled) return;
+      settled = true;
       resetDrag();
       setMounted(false);
+    };
+
+    const fallbackTimer = setTimeout(finishClose, CLOSE_MS + 120);
+    animateClose(() => {
+      clearTimeout(fallbackTimer);
+      finishClose();
     });
+    return () => clearTimeout(fallbackTimer);
   }, [animateClose, animateOpen, mounted, open, resetDrag]);
 
   if (!mounted) return null;
