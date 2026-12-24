@@ -33,11 +33,11 @@ type PersistedLibrary = {
 const DEFAULT_PERSISTED: PersistedLibrary = {
   userName: "Yenny",
   folders: [],
-  favorites: ["demo:caminito-al-sol", "demo:tarde-de-helado"],
-  recents: ["demo:caminito-al-sol", "demo:tarde-de-helado", "demo:bajo-las-nubes"],
+  favorites: [],
+  recents: [],
   customPlaylists: [],
   lyrics: {},
-  includeDemo: true,
+  includeDemo: false,
 };
 
 type LibraryContextValue = {

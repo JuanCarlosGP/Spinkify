@@ -159,6 +159,8 @@ export default function HomeScreen() {
                 triggerUiHaptic();
                 if (morningMix.length > 0) {
                   void playTracks(morningMix, 0);
+                } else {
+                  setFoldersOpen(true);
                 }
               }}
               style={({ pressed }) => [
@@ -179,6 +181,8 @@ export default function HomeScreen() {
               if (morningMix.length > 0) {
                 void playTracks(morningMix, 0);
                 router.push("/player");
+              } else {
+                setFoldersOpen(true);
               }
             }}
             style={styles.heroArt}
@@ -291,22 +295,37 @@ export default function HomeScreen() {
         </View>
 
         <View style={styles.recentList}>
-          {recentsList.map((track) => {
-            const isCurrent = currentTrack?.id === track.id;
-            return (
-              <TrackRow
-                key={track.id}
-                track={track}
-                active={isCurrent}
-                playing={isCurrent && playing}
-                onPlay={() => {
-                  if (isCurrent) togglePlay();
-                  else void playTrack(track, recentsList);
-                }}
-                onMore={() => setActionTrack(track)}
-              />
-            );
-          })}
+          {recentsList.length === 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                triggerUiHaptic();
+                setFoldersOpen(true);
+              }}
+              style={[styles.emptyHintCard, webInteractiveStyle()]}
+            >
+              <Text style={type.body}>
+                Aún no hay canciones. Toca aquí para añadir una carpeta de música de tu teléfono.
+              </Text>
+            </Pressable>
+          ) : (
+            recentsList.map((track) => {
+              const isCurrent = currentTrack?.id === track.id;
+              return (
+                <TrackRow
+                  key={track.id}
+                  track={track}
+                  active={isCurrent}
+                  playing={isCurrent && playing}
+                  onPlay={() => {
+                    if (isCurrent) togglePlay();
+                    else void playTrack(track, recentsList);
+                  }}
+                  onMore={() => setActionTrack(track)}
+                />
+              );
+            })
+          )}
         </View>
       </View>
 
@@ -496,24 +515,12 @@ const styles = StyleSheet.create({
   recentList: {
     gap: 3,
   },
-  notifContent: {
-    paddingHorizontal: 22,
-    paddingTop: 8,
-    paddingBottom: 28,
-    gap: 12,
-  },
-  notifBtn: {
-    alignSelf: "flex-start",
-    backgroundColor: colors.sage,
+  emptyHintCard: {
+    backgroundColor: colors.card,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.sageDeep,
-    borderRadius: 999,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  notifBtnText: {
-    fontFamily: fonts.sansBold,
-    fontSize: 14,
-    color: colors.ink,
+    borderColor: colors.border,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
   },
 });

@@ -10,7 +10,7 @@ import {
 } from "react";
 import { Platform } from "react-native";
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
-import { DEMO_TRACKS, resolveDemoAudioUri } from "@/lib/music/demo-catalog";
+import { resolveDemoAudioUri } from "@/lib/music/demo-catalog";
 import { useLibrary } from "@/lib/music/library-context";
 import type { RepeatMode, Track } from "@/lib/music/types";
 
@@ -73,12 +73,12 @@ function ensureAudioMode(): Promise<void> {
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const { ready: libraryReady, tracks, recordRecent } = useLibrary();
-  const [queue, setQueue] = useState<Track[]>(() => DEMO_TRACKS);
+  const [queue, setQueue] = useState<Track[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(DEMO_TRACKS[0]?.durationSec ?? 225);
+  const [duration, setDuration] = useState(0);
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<RepeatMode>("off");
 
