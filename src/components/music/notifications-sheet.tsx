@@ -1,4 +1,4 @@
-import { ActivityIndicator, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { Download, RefreshCw, Share2, Sparkles, Trash2 } from "lucide-react-native";
 import { BellIcon, FolderMusicIcon } from "@/components/icons/kawaii-icons";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
@@ -28,8 +28,10 @@ export function NotificationsSheet({
     applyingOta,
     apkProgress,
     pushToken,
+    pushStatus,
     notices,
     checkForUpdates,
+    refreshPushToken,
     applyOta,
     installApk,
     clearNotices,
@@ -152,11 +154,34 @@ export function NotificationsSheet({
                 <Text style={styles.checkText}>Token</Text>
               </Pressable>
             </View>
-          ) : (
-            <Text style={styles.pushHint}>
-              Push remoto en segundo plano: añade google-services.json cuando configures Firebase.
-            </Text>
-          )}
+          ) : Platform.OS !== "web" ? (
+            <View style={styles.tokenBox}>
+              <Text style={[styles.pushHint, styles.pushTokenFlex]}>
+                {pushStatus || "Token de notificaciones pendiente."}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  triggerUiHaptic();
+                  if (pushStatus?.includes("Ajustes")) {
+                    void Linking.openSettings().catch(() => {});
+                  } else {
+                    void refreshPushToken();
+                  }
+                }}
+                style={({ pressed }) => [
+                  styles.checkBtn,
+                  webInteractiveStyle(),
+                  { opacity: pressed ? 0.7 : 1 },
+                ]}
+              >
+                <RefreshCw color={colors.ink} size={13} strokeWidth={2} />
+                <Text style={styles.checkText}>
+                  {pushStatus?.includes("Ajustes") ? "Ajustes" : "Reintentar"}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
         </View>
 
         {/* Estado de carpetas locales */}

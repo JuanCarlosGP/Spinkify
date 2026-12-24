@@ -47,9 +47,11 @@ type OtaContextValue = {
   applyingOta: boolean;
   apkProgress: number | null;
   pushToken: string | null;
+  pushStatus: string | null;
   notices: InboxNotice[];
   unreadCount: number;
   checkForUpdates: (notifyIfNew?: boolean) => Promise<void>;
+  refreshPushToken: () => Promise<void>;
   applyOta: () => Promise<boolean>;
   installApk: () => void;
   markAllRead: () => void;
@@ -94,6 +96,7 @@ export function OtaProvider({ children }: { children: ReactNode }) {
   const [applyingOta, setApplyingOta] = useState(false);
   const [apkProgress, setApkProgress] = useState<number | null>(null);
   const [pushToken, setPushToken] = useState<string | null>(null);
+  const [pushStatus, setPushStatus] = useState<string | null>(null);
   const [notices, setNotices] = useState<InboxNotice[]>([]);
 
   const persistNotices = useCallback((next: InboxNotice[]) => {
@@ -114,6 +117,53 @@ export function OtaProvider({ children }: { children: ReactNode }) {
     },
     [persistNotices],
   );
+
+  const refreshPushToken = useCallback(async () => {
+    if (Platform.OS === "web" || isRunningInExpoGo()) return;
+    try {
+      if (Platform.OS === "android") {
+        await Notifications.setNotificationChannelAsync(OTA_CHANNEL, {
+          name: "Actualizaciones Spinkify",
+          importance: Notifications.AndroidImportance.HIGH,
+          vibrationPattern: [0, 160, 80, 160],
+          lightColor: "#A8CBB1",
+          lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+        }).catch(() => {});
+      }
+      const current = await Notifications.getPermissionsAsync();
+      let status = current.status;
+      let canAskAgain = current.canAskAgain;
+      if (status !== "granted") {
+        const req = await Notifications.requestPermissionsAsync();
+        status = req.status;
+        canAskAgain = req.canAskAgain;
+      }
+      if (status !== "granted") {
+        setPushStatus(
+          canAskAgain
+            ? "Permiso de notificaciones pendiente. Pulsa Reintentar para activarlo."
+            : "Notificaciones bloqueadas en el móvil. Ábrelo en Ajustes.",
+        );
+        return;
+      }
+      const id = projectId();
+      if (!id) {
+        setPushStatus("Falta projectId de EAS.");
+        return;
+      }
+      const tok = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
+      if (tok) {
+        setPushToken(tok);
+        setPushStatus(null);
+        void AsyncStorage.setItem(PUSH_TOKEN_KEY, tok);
+      } else {
+        setPushStatus("Expo devolvió un token vacío. Reintenta con internet.");
+      }
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      setPushStatus(`No se pudo obtener token (${msg}).`);
+    }
+  }, []);
 
   const checkForUpdates = useCallback(
     async (notifyIfNew = false) => {
@@ -166,11 +216,15 @@ export function OtaProvider({ children }: { children: ReactNode }) {
             }).catch(() => {});
           }
         }
+
+        if (!pushToken && !notifyIfNew) {
+          await refreshPushToken();
+        }
       } finally {
         setChecking(false);
       }
     },
-    [identity.code, identity.version, pushNotice],
+    [identity.code, identity.version, pushNotice, pushToken, refreshPushToken],
   );
 
   useEffect(() => {
@@ -242,36 +296,8 @@ export function OtaProvider({ children }: { children: ReactNode }) {
       );
     });
 
-    // Register channel, request permission & push token when FCM/google-services is configured.
     void (async () => {
-      if (Platform.OS === "android") {
-        await Notifications.setNotificationChannelAsync(OTA_CHANNEL, {
-          name: "Actualizaciones Spinkify",
-          importance: Notifications.AndroidImportance.HIGH,
-          vibrationPattern: [0, 160, 80, 160],
-          lightColor: "#A8CBB1",
-          lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-        }).catch(() => {});
-      }
-      const current = await Notifications.getPermissionsAsync();
-      let status = current.status;
-      if (status !== "granted") {
-        status = (await Notifications.requestPermissionsAsync()).status;
-      }
-      if (status === "granted") {
-        const id = projectId();
-        if (id) {
-          try {
-            const tok = (await Notifications.getExpoPushTokenAsync({ projectId: id })).data;
-            if (tok && !cancelled) {
-              setPushToken(tok);
-              void AsyncStorage.setItem(PUSH_TOKEN_KEY, tok);
-            }
-          } catch {
-            // FCM / google-services.json not configured yet; local notifications & bell inbox still work.
-          }
-        }
-      }
+      await refreshPushToken();
       if (!cancelled) {
         await checkForUpdates(true);
       }
@@ -282,7 +308,7 @@ export function OtaProvider({ children }: { children: ReactNode }) {
       receivedSub.remove();
       responseSub.remove();
     };
-  }, [checkForUpdates, pushNotice]);
+  }, [checkForUpdates, pushNotice, refreshPushToken]);
 
   const applyOta = useCallback(async () => {
     setApplyingOta(true);
@@ -330,9 +356,11 @@ export function OtaProvider({ children }: { children: ReactNode }) {
       applyingOta,
       apkProgress,
       pushToken,
+      pushStatus,
       notices,
       unreadCount,
       checkForUpdates,
+      refreshPushToken,
       applyOta,
       installApk,
       markAllRead,
@@ -351,7 +379,9 @@ export function OtaProvider({ children }: { children: ReactNode }) {
       markAllRead,
       notices,
       otaInfo,
+      pushStatus,
       pushToken,
+      refreshPushToken,
       remoteApk,
       unreadCount,
     ],
