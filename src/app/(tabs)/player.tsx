@@ -7,8 +7,7 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
-import { ChevronLeft, MoreHorizontal } from "lucide-react-native";
+import { MoreHorizontal } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
 import {
   BearPlayPauseIcon,
@@ -30,7 +29,6 @@ import { triggerUiHaptic } from "@/lib/ui-haptics";
 import { USE_NATIVE_DRIVER } from "@/lib/use-native-driver";
 
 export default function PlayerScreen() {
-  const router = useRouter();
   const { width } = useWindowDimensions();
   const { isFavorite, toggleFavorite } = useLibrary();
   const {
@@ -93,24 +91,7 @@ export default function PlayerScreen() {
     <Screen>
       {/* Cabecera */}
       <View style={styles.header}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Volver"
-          onPress={() => {
-            triggerUiHaptic();
-            if (router.canGoBack()) router.back();
-            else router.replace("/");
-          }}
-          style={({ pressed }) => [
-            styles.headerBoxBtn,
-            shadows.soft,
-            webInteractiveStyle(),
-            { opacity: pressed ? 0.82 : 1 },
-          ]}
-        >
-          <ChevronLeft color={colors.ink} size={22} strokeWidth={2} />
-        </Pressable>
-
+        <View />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Opciones de la canción"
