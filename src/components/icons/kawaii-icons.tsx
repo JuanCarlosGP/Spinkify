@@ -316,33 +316,39 @@ export function HeartIcon({ size = 26, filled = false }: { size?: number; filled
 export function ShuffleLeafIcon({ size = 46, active = false }: { size?: number; active?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">
-      <Circle
-        cx="24"
-        cy="25"
-        r="19"
-        fill={active ? "#DFECE2" : "#FFFBF6"}
-        stroke={INK}
-        strokeWidth="1.7"
-      />
-      {/* Sprout emerging on top of circle */}
-      <Path d="M24 10V4.5" stroke={INK} strokeWidth="1.4" strokeLinecap="round" />
+      {/* Subtle warm shadow beneath circle */}
+      <Circle cx="24" cy="28.2" r="18.2" fill="#E3D2BF" opacity="0.55" />
+      {/* Inner circle background */}
+      <Circle cx="24" cy="26.5" r="18.2" fill={active ? "#DFECE2" : "#FFFBF6"} />
+      {/* Open-top circle border so the sprout sits cleanly in the gap */}
       <Path
-        d="M24 6.5C21 6.5 19.6 4.2 21.2 2.4C23.2 2.8 24.2 4.6 24 6.5Z"
+        d="M17.2 9.6A18.2 18.2 0 1 0 30.8 9.6"
+        fill="none"
+        stroke={INK}
+        strokeWidth="1.85"
+        strokeLinecap="round"
+      />
+      {/* Two-leaf sprout emerging from center-top gap */}
+      <Path d="M24 13.5V7.5" stroke={INK} strokeWidth="1.55" strokeLinecap="round" />
+      <Path
+        d="M24 9.5C19.5 9.2 17 6.2 18 3.6C21.2 3.8 23.6 6.2 24 9.5Z"
         fill="#98C2A1"
         stroke={INK}
-        strokeWidth="1.2"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
       />
       <Path
-        d="M24 7C27 7 28.4 4.8 26.8 3C24.8 3.4 23.8 5 24 7Z"
+        d="M24 9.5C28.5 9.2 31 6.2 30 3.6C26.8 3.8 24.4 6.2 24 9.5Z"
         fill="#BCE0C4"
         stroke={INK}
-        strokeWidth="1.2"
+        strokeWidth="1.35"
+        strokeLinejoin="round"
       />
-      {/* Shuffle arrows */}
-      <Path d="M13.5 20.5H17.5C19.8 20.5 21 22.8 22.5 25C24 27.2 25.2 29.5 27.5 29.5H32.5" stroke={INK} strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      <Path d="M13.5 29.5H17.5C19.8 29.5 21 27.2 22.5 25C24 22.8 25.2 20.5 27.5 20.5H32.5" stroke={INK} strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      <Path d="M30 18L33 20.5L30 23" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <Path d="M30 27L33 29.5L30 32" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {/* Shuffle crossing arrows */}
+      <Path d="M14 22H17.8C20.2 22 21.5 24.4 23 26.8C24.5 29.2 25.8 31.6 28.2 31.6H32.8" stroke={INK} strokeWidth="1.85" strokeLinecap="round" fill="none" />
+      <Path d="M14 31.6H17.8C20.2 31.6 21.5 29.2 23 26.8C24.5 24.4 25.8 22 28.2 22H32.8" stroke={INK} strokeWidth="1.85" strokeLinecap="round" fill="none" />
+      <Path d="M30.2 19.6L33.2 22L30.2 24.4" stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d="M30.2 29.2L33.2 31.6L30.2 34" stroke={INK} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </Svg>
   );
 }
@@ -350,25 +356,46 @@ export function ShuffleLeafIcon({ size = 46, active = false }: { size?: number; 
 export function RepeatFlowerIcon({ size = 46, active = false }: { size?: number; active?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">
+      <Circle cx="24" cy="28.2" r="18.2" fill="#E3D2BF" opacity="0.55" />
       <Circle
         cx="24"
-        cy="25"
-        r="19"
+        cy="26.5"
+        r="18.2"
         fill={active ? "#DFECE2" : "#FFFBF6"}
         stroke={INK}
-        strokeWidth="1.7"
+        strokeWidth="1.85"
       />
-      <Path d="M31 19H18.5C16 19 14 21 14 23.5V25" stroke={INK} strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      <Path d="M17 31H29.5C32 31 34 29 34 26.5V25" stroke={INK} strokeWidth="1.8" strokeLinecap="round" fill="none" />
-      <Path d="M28.8 16.6L31.6 19L28.8 21.4" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <Path d="M19.2 28.6L16.4 31L19.2 33.4" stroke={INK} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      {/* Tiny flower on top-right */}
-      <Circle cx="30" cy="18.2" r="1.4" fill="#F5C6D1" stroke={INK} strokeWidth="1" />
-      <Circle cx="32.2" cy="19.6" r="1.4" fill="#F5C6D1" stroke={INK} strokeWidth="1" />
-      <Circle cx="31.3" cy="22" r="1.4" fill="#F5C6D1" stroke={INK} strokeWidth="1" />
-      <Circle cx="28.7" cy="22" r="1.4" fill="#F5C6D1" stroke={INK} strokeWidth="1" />
-      <Circle cx="27.8" cy="19.6" r="1.4" fill="#F5C6D1" stroke={INK} strokeWidth="1" />
-      <Circle cx="30" cy="20.4" r="1.2" fill="#F7D388" stroke={INK} strokeWidth="0.95" />
+      {/* Top repeat curve leading into flower */}
+      <Path
+        d="M15.2 25.2V23.2C15.2 21 17 19.4 19.4 19.4H28.2"
+        stroke={INK}
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        fill="none"
+      />
+      {/* Bottom repeat curve with left arrowhead */}
+      <Path
+        d="M32.8 27.6V29.6C32.8 31.8 31 33.4 28.6 33.4H17.2"
+        stroke={INK}
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <Path
+        d="M19.8 30.9L16.6 33.4L19.8 35.9"
+        stroke={INK}
+        strokeWidth="1.85"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+      {/* 5-petal pastel pink flower perched cleanly on upper-right curve */}
+      <Circle cx="30.6" cy="17.8" r="1.75" fill="#F5C6D1" stroke={INK} strokeWidth="1.1" />
+      <Circle cx="33.5" cy="19.8" r="1.75" fill="#F5C6D1" stroke={INK} strokeWidth="1.1" />
+      <Circle cx="32.4" cy="23.1" r="1.75" fill="#F5C6D1" stroke={INK} strokeWidth="1.1" />
+      <Circle cx="28.8" cy="23.1" r="1.75" fill="#F5C6D1" stroke={INK} strokeWidth="1.1" />
+      <Circle cx="27.7" cy="19.8" r="1.75" fill="#F5C6D1" stroke={INK} strokeWidth="1.1" />
+      <Circle cx="30.6" cy="20.8" r="1.55" fill="#F7D388" stroke={INK} strokeWidth="1.05" />
     </Svg>
   );
 }
@@ -376,9 +403,10 @@ export function RepeatFlowerIcon({ size = 46, active = false }: { size?: number;
 export function PrevTrackIcon({ size = 46 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">
-      <Circle cx="24" cy="25" r="19" fill="#FFFBF6" stroke={INK} strokeWidth="1.7" />
-      <Rect x="16" y="18.2" width="2.4" height="13.6" rx="1.2" fill={INK} />
-      <Polygon points="30.5,18.2 20,25 30.5,31.8" fill={INK} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+      <Circle cx="24" cy="28.2" r="18.2" fill="#E3D2BF" opacity="0.55" />
+      <Circle cx="24" cy="26.5" r="18.2" fill="#FFFBF6" stroke={INK} strokeWidth="1.85" />
+      <Rect x="16" y="19.7" width="2.4" height="13.6" rx="1.2" fill={INK} />
+      <Polygon points="30.5,19.7 20,26.5 30.5,33.3" fill={INK} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -386,9 +414,10 @@ export function PrevTrackIcon({ size = 46 }: { size?: number }) {
 export function NextTrackIcon({ size = 46 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">
-      <Circle cx="24" cy="25" r="19" fill="#FFFBF6" stroke={INK} strokeWidth="1.7" />
-      <Polygon points="17.5,18.2 28,25 17.5,31.8" fill={INK} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
-      <Rect x="29.6" y="18.2" width="2.4" height="13.6" rx="1.2" fill={INK} />
+      <Circle cx="24" cy="28.2" r="18.2" fill="#E3D2BF" opacity="0.55" />
+      <Circle cx="24" cy="26.5" r="18.2" fill="#FFFBF6" stroke={INK} strokeWidth="1.85" />
+      <Polygon points="17.5,19.7 28,26.5 17.5,33.3" fill={INK} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+      <Rect x="29.6" y="19.7" width="2.4" height="13.6" rx="1.2" fill={INK} />
     </Svg>
   );
 }
