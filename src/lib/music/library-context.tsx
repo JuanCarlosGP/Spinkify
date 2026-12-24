@@ -15,6 +15,7 @@ import {
   DEMO_TRACKS,
   pickCozyArt,
 } from "@/lib/music/demo-catalog";
+import { findAndCacheTrackCover } from "@/lib/music/cover-finder";
 import { pickMusicFolder, scanLocalFolders } from "@/lib/music/local-scanner";
 import type { Album, Artist, CozyArtKind, LocalFolder, Playlist, Track } from "@/lib/music/types";
 
@@ -27,6 +28,7 @@ type PersistedLibrary = {
   recents: string[];
   customPlaylists: Playlist[];
   lyrics: Record<string, string>;
+  coverOverrides: Record<string, string>;
   includeDemo: boolean;
 };
 
@@ -37,12 +39,16 @@ const DEFAULT_PERSISTED: PersistedLibrary = {
   recents: [],
   customPlaylists: [],
   lyrics: {},
+  coverOverrides: {},
   includeDemo: false,
 };
 
 type LibraryContextValue = {
   ready: boolean;
   scanning: boolean;
+  generatingCovers: boolean;
+  coverProgress: { done: number; total: number } | null;
+  missingCoverCount: number;
   userName: string;
   setUserName: (name: string) => void;
   folders: LocalFolder[];
@@ -71,6 +77,7 @@ type LibraryContextValue = {
   removeTrackFromPlaylist: (playlistId: string, trackId: string) => void;
   getLyrics: (track: Track) => string;
   saveLyrics: (trackId: string, text: string) => void;
+  generateMissingCovers: () => Promise<{ updated: number; total: number }>;
 };
 
 const LibraryContext = createContext<LibraryContextValue | null>(null);
@@ -84,6 +91,8 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const [localArtists, setLocalArtists] = useState<Artist[]>([]);
   const [ready, setReady] = useState(false);
   const [scanning, setScanning] = useState(false);
+  const [generatingCovers, setGeneratingCovers] = useState(false);
+  const [coverProgress, setCoverProgress] = useState<{ done: number; total: number } | null>(null);
 
   const savePersisted = useCallback((next: PersistedLibrary) => {
     void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -318,9 +327,54 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     [updatePersisted],
   );
 
+  const localTracksWithCovers = useMemo(
+    () =>
+      localTracks.map((t) => {
+        const override = persisted.coverOverrides?.[t.id];
+        return override && !t.coverUri ? { ...t, coverUri: override } : t;
+      }),
+    [localTracks, persisted.coverOverrides],
+  );
+
+  const missingCoverCount = useMemo(
+    () => localTracksWithCovers.filter((t) => !t.coverUri).length,
+    [localTracksWithCovers],
+  );
+
+  const generateMissingCovers = useCallback(async () => {
+    const missing = localTracksWithCovers.filter((t) => !t.coverUri);
+    if (missing.length === 0 || generatingCovers) {
+      return { updated: 0, total: missing.length };
+    }
+    setGeneratingCovers(true);
+    setCoverProgress({ done: 0, total: missing.length });
+    let updated = 0;
+    try {
+      for (let i = 0; i < missing.length; i += 1) {
+        const track = missing[i];
+        const uri = await findAndCacheTrackCover(track);
+        if (uri) {
+          updated += 1;
+          updatePersisted((prev) => ({
+            ...prev,
+            coverOverrides: { ...(prev.coverOverrides ?? {}), [track.id]: uri },
+          }));
+        }
+        setCoverProgress({ done: i + 1, total: missing.length });
+        if (i + 1 < missing.length) {
+          await new Promise((resolve) => setTimeout(resolve, 180));
+        }
+      }
+      return { updated, total: missing.length };
+    } finally {
+      setGeneratingCovers(false);
+      setCoverProgress(null);
+    }
+  }, [generatingCovers, localTracksWithCovers, updatePersisted]);
+
   const tracks = useMemo(
-    () => (persisted.includeDemo ? [...localTracks, ...DEMO_TRACKS] : localTracks),
-    [localTracks, persisted.includeDemo],
+    () => (persisted.includeDemo ? [...localTracksWithCovers, ...DEMO_TRACKS] : localTracksWithCovers),
+    [localTracksWithCovers, persisted.includeDemo],
   );
 
   const albums = useMemo(
@@ -380,6 +434,9 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       scanning,
+      generatingCovers,
+      coverProgress,
+      missingCoverCount,
       userName: persisted.userName,
       setUserName,
       folders: persisted.folders,
@@ -405,18 +462,23 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       removeTrackFromPlaylist,
       getLyrics,
       saveLyrics,
+      generateMissingCovers,
     }),
     [
       addFolder,
       addTrackToPlaylist,
       albums,
       artists,
+      coverProgress,
       createPlaylist,
       deletePlaylist,
       favoriteIds,
       favoriteTracks,
+      generateMissingCovers,
+      generatingCovers,
       getLyrics,
       isFavorite,
+      missingCoverCount,
       persisted.folders,
       persisted.includeDemo,
       persisted.userName,

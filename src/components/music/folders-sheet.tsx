@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
-import { FolderPlus, RefreshCw, Trash2 } from "lucide-react-native";
+import { FolderPlus, RefreshCw, Sparkles, Trash2 } from "lucide-react-native";
 import { BearStickerIcon, FolderMusicIcon } from "@/components/icons/kawaii-icons";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
 import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
@@ -30,6 +30,10 @@ export function FoldersSheet({
     scanning,
     includeDemo,
     setIncludeDemo,
+    missingCoverCount,
+    generatingCovers,
+    coverProgress,
+    generateMissingCovers,
     addFolder,
     removeFolder,
     rescanFolders,
@@ -158,6 +162,50 @@ export function FoldersSheet({
               trackColor={{ false: colors.border, true: colors.sage }}
               thumbColor={colors.card}
             />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.switchRow}>
+            <View style={styles.switchMeta}>
+              <Text style={type.itemTitle}>Generar carátulas</Text>
+              <Text style={type.meta}>
+                {generatingCovers && coverProgress
+                  ? `Buscando ${coverProgress.done} de ${coverProgress.total}…`
+                  : missingCoverCount > 0
+                    ? `${missingCoverCount} canción(es) local(es) sin carátula`
+                    : "Todas tus canciones locales tienen carátula"}
+              </Text>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              disabled={generatingCovers || missingCoverCount === 0}
+              onPress={() => {
+                triggerUiHaptic();
+                setFeedback(null);
+                void generateMissingCovers().then((res) => {
+                  setFeedback(
+                    res.total === 0
+                      ? "No hay canciones sin carátula."
+                      : `Listo: ${res.updated} de ${res.total} carátulas encontradas.`,
+                  );
+                });
+              }}
+              style={({ pressed }) => [
+                styles.coversBtn,
+                webInteractiveStyle(),
+                { opacity: generatingCovers || missingCoverCount === 0 ? 0.5 : pressed ? 0.84 : 1 },
+              ]}
+            >
+              {generatingCovers ? (
+                <ActivityIndicator size="small" color={colors.ink} />
+              ) : (
+                <Sparkles color={colors.ink} size={15} strokeWidth={2} />
+              )}
+              <Text style={styles.coversBtnText}>
+                {generatingCovers ? "Buscando" : "Generar"}
+              </Text>
+            </Pressable>
           </View>
         </View>
 
@@ -324,6 +372,22 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   saveNameText: {
+    fontFamily: fonts.sansBold,
+    fontSize: 13,
+    color: colors.ink,
+  },
+  coversBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: colors.sageSoft,
+    borderWidth: 1,
+    borderColor: colors.sage,
+    borderRadius: 999,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+  },
+  coversBtnText: {
     fontFamily: fonts.sansBold,
     fontSize: 13,
     color: colors.ink,
