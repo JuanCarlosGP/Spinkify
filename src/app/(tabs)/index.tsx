@@ -6,8 +6,12 @@ import { CozyArtwork, CozyCover } from "@/components/art/cozy-art";
 import {
   BearAvatarIcon,
   BellIcon,
+  CandyCaneIcon,
+  ChristmasGarlandBar,
+  ChristmasTreeIcon,
   FlowerIcon,
   HeartIcon,
+  HollyIcon,
   MoonIcon,
   SparkleStarIcon,
   SunIcon,
@@ -23,6 +27,7 @@ import { getDailyQuote } from "@/lib/music/daily-quotes";
 import { useLibrary } from "@/lib/music/library-context";
 import { usePlayer } from "@/lib/music/player-context";
 import { useOta } from "@/lib/ota/ota-context";
+import { useSettings } from "@/lib/settings/settings-context";
 import type { Track } from "@/lib/music/types";
 import { colors, fonts, shadows, type } from "@/lib/theme";
 import { triggerUiHaptic } from "@/lib/ui-haptics";
@@ -31,6 +36,8 @@ export default function HomeScreen() {
   const router = useRouter();
   const { folders, tracks, playlists, recentTracks } = useLibrary();
   const { unreadCount, markAllRead } = useOta();
+  const { settings } = useSettings();
+  const isChristmas = settings.christmasTheme;
   const { currentTrack, playing, playTracks, playTrack, togglePlay } = usePlayer();
   const [foldersOpen, setFoldersOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -59,6 +66,12 @@ export default function HomeScreen() {
 
   return (
     <Screen>
+      {isChristmas ? (
+        <View style={styles.garlandWrap}>
+          <ChristmasGarlandBar />
+        </View>
+      ) : null}
+
       {/* Cabecera */}
       <ScreenHeader
         left={
@@ -73,6 +86,7 @@ export default function HomeScreen() {
             ) : (
               <MoonIcon size={22} />
             )}
+            {isChristmas ? <HollyIcon size={22} /> : null}
           </>
         }
         right={
@@ -128,8 +142,17 @@ export default function HomeScreen() {
 
       {/* Para ti hoy */}
       <View style={styles.section}>
-        <Text style={type.sectionTitle}>Para ti hoy</Text>
-        <View style={[styles.heroCard, shadows.card]}>
+        <View style={styles.sectionTitleRow}>
+          <Text style={type.sectionTitle}>Para ti hoy</Text>
+          {isChristmas ? <ChristmasTreeIcon size={21} /> : null}
+        </View>
+        <View
+          style={[
+            styles.heroCard,
+            shadows.card,
+            isChristmas ? { borderColor: "#D9A7A1", backgroundColor: "#FFF7F5" } : null,
+          ]}
+        >
           <View style={styles.heroLeft}>
             <Text style={styles.heroTitle}>{mixTitle}</Text>
             <Text style={styles.heroSub}>
@@ -147,6 +170,9 @@ export default function HomeScreen() {
               }}
               style={({ pressed }) => [
                 styles.listenPill,
+                isChristmas
+                  ? { backgroundColor: "#F2A7A0", borderColor: "#C76B64" }
+                  : null,
                 webInteractiveStyle(),
                 { opacity: pressed ? 0.86 : 1 },
               ]}
@@ -185,14 +211,22 @@ export default function HomeScreen() {
             styles.quoteCard,
             shadows.soft,
             webInteractiveStyle(),
+            isChristmas ? { borderColor: "#D9A7A1", backgroundColor: "#FFF7F5" } : null,
             { opacity: pressed ? 0.92 : 1 },
           ]}
         >
-          <View style={styles.quoteBadge}>
-            <SparkleStarIcon size={22} />
+          <View
+            style={[
+              styles.quoteBadge,
+              isChristmas ? { backgroundColor: "#FBE0DE", borderColor: "#D9A7A1" } : null,
+            ]}
+          >
+            {isChristmas ? <HollyIcon size={22} /> : <SparkleStarIcon size={22} />}
           </View>
           <View style={styles.quoteBody}>
-            <Text style={styles.quoteTag}>Nota del día</Text>
+            <Text style={[styles.quoteTag, isChristmas ? { color: "#A35650" } : null]}>
+              {isChristmas ? "Nota navideña del día" : "Nota del día"}
+            </Text>
             <Text style={styles.quoteText}>{dailyQuote}</Text>
           </View>
           <RefreshCw color={colors.taupe} size={15} strokeWidth={1.8} />
@@ -204,7 +238,7 @@ export default function HomeScreen() {
         <View style={styles.sectionHead}>
           <View style={styles.sectionTitleRow}>
             <Text style={type.sectionTitle}>Tus Playlists Favoritas</Text>
-            <FlowerIcon size={19} />
+            {isChristmas ? <HollyIcon size={20} /> : <FlowerIcon size={19} />}
           </View>
           <Pressable
             accessibilityRole="button"
@@ -262,7 +296,10 @@ export default function HomeScreen() {
       {/* Escuchado Recientemente */}
       <View style={styles.section}>
         <View style={styles.sectionHead}>
-          <Text style={type.sectionTitle}>Escuchado Recientemente</Text>
+          <View style={styles.sectionTitleRow}>
+            <Text style={type.sectionTitle}>Escuchado Recientemente</Text>
+            {isChristmas ? <CandyCaneIcon size={19} /> : null}
+          </View>
           <Pressable
             accessibilityRole="button"
             onPress={() => {
@@ -366,6 +403,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+  },
+  garlandWrap: {
+    marginHorizontal: -18,
+    marginTop: -10,
+    marginBottom: -12,
   },
   seeAllBtn: {
     flexDirection: "row",

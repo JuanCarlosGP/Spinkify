@@ -7,6 +7,7 @@ import { CozyCover } from "@/components/art/cozy-art";
 import { webInteractiveStyle } from "@/lib/interactive";
 import { useChrome } from "@/lib/layout/chrome-context";
 import { usePlayer } from "@/lib/music/player-context";
+import { useSettings } from "@/lib/settings/settings-context";
 import { colors, fonts, layout } from "@/lib/theme";
 import { triggerUiHaptic } from "@/lib/ui-haptics";
 import { USE_NATIVE_DRIVER } from "@/lib/use-native-driver";
@@ -18,6 +19,8 @@ export function MiniPlayer() {
   const pathname = usePathname();
   const router = useRouter();
   const chrome = useChrome();
+  const { settings } = useSettings();
+  const isChristmas = settings.christmasTheme;
   const { currentTrack, playing, currentTime, duration, togglePlay, next } = usePlayer();
   const progressAnim = useRef(new Animated.Value(0)).current;
 
@@ -57,7 +60,12 @@ export function MiniPlayer() {
     >
       <Animated.View
         pointerEvents={visible ? "auto" : "none"}
-        style={[styles.card, floatingShadow, { transform: [{ translateY }] }]}
+        style={[
+          styles.card,
+          floatingShadow,
+          isChristmas ? { borderColor: "#C98C86", backgroundColor: "#FFF9F7" } : null,
+          { transform: [{ translateY }] },
+        ]}
       >
         <View style={styles.row}>
           <Pressable
@@ -128,8 +136,14 @@ export function MiniPlayer() {
             </Pressable>
           </View>
         </View>
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
+        <View style={[styles.progressTrack, isChristmas ? { backgroundColor: "#F3DFDC" } : null]}>
+          <View
+            style={[
+              styles.progressFill,
+              isChristmas ? { backgroundColor: "#D96B64" } : null,
+              { width: `${Math.round(progress * 100)}%` },
+            ]}
+          />
         </View>
       </Animated.View>
     </View>

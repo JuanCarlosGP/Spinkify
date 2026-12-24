@@ -14,6 +14,7 @@ import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
 import { useAppInfo } from "@/hooks/use-app-info";
 import { webInteractiveStyle } from "@/lib/interactive";
 import { useLibrary } from "@/lib/music/library-context";
+import { useSettings } from "@/lib/settings/settings-context";
 import { colors, fonts, shadows, type } from "@/lib/theme";
 import { triggerUiHaptic } from "@/lib/ui-haptics";
 
@@ -25,6 +26,7 @@ export function FoldersSheet({
   onOpenChange: (open: boolean) => void;
 }) {
   const { version, versionCode } = useAppInfo();
+  const { settings, updateSettings } = useSettings();
   const {
     folders,
     scanning,
@@ -160,6 +162,26 @@ export function FoldersSheet({
                 setIncludeDemo(value);
               }}
               trackColor={{ false: colors.border, true: colors.sage }}
+              thumbColor={colors.card}
+            />
+          </View>
+
+          <View style={styles.divider} />
+
+          <View style={styles.switchRow}>
+            <View style={styles.switchMeta}>
+              <Text style={type.itemTitle}>Tema de Navidad</Text>
+              <Text style={type.meta}>
+                Copos de nieve suaves y detalles festivos de invierno
+              </Text>
+            </View>
+            <Switch
+              value={settings.christmasTheme}
+              onValueChange={(value) => {
+                triggerUiHaptic();
+                updateSettings({ christmasTheme: value });
+              }}
+              trackColor={{ false: colors.border, true: "#E37B74" }}
               thumbColor={colors.card}
             />
           </View>

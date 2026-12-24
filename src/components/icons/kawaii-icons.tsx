@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+import { Animated, Easing, View } from "react-native";
 import Svg, {
   Circle,
   Ellipse,
@@ -8,6 +10,7 @@ import Svg, {
   Rect,
 } from "react-native-svg";
 import { colors } from "@/lib/theme";
+import { USE_NATIVE_DRIVER } from "@/lib/use-native-driver";
 
 const INK = "#544137";
 
@@ -601,5 +604,164 @@ export function BunnyStickerIcon({ size = 96 }: { size?: number }) {
       <Polygon points="50,65 58,61 58,69" fill="#EAA599" stroke={INK} strokeWidth="1.5" strokeLinejoin="round" />
       <Circle cx="50" cy="65" r="2.2" fill="#FFFBF6" stroke={INK} strokeWidth="1.4" />
     </Svg>
+  );
+}
+
+export function HollyIcon({ size = 22 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 28 28">
+      <Path
+        d="M14 14C10 9 5 9 4 13C6 15 6 18 4 20C8 20 11 18 14 14Z"
+        fill="#9DC2A6"
+        stroke={INK}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M14 14C18 9 23 9 24 13C22 15 22 18 24 20C20 20 17 18 14 14Z"
+        fill="#A8CBB1"
+        stroke={INK}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <Circle cx="12.2" cy="14.5" r="2.4" fill="#E37B74" stroke={INK} strokeWidth="1.3" />
+      <Circle cx="15.8" cy="14.5" r="2.4" fill="#E37B74" stroke={INK} strokeWidth="1.3" />
+      <Circle cx="14" cy="11.8" r="2.4" fill="#EB8F88" stroke={INK} strokeWidth="1.3" />
+    </Svg>
+  );
+}
+
+export function ChristmasTreeIcon({ size = 22 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 28 28">
+      <Rect x="12" y="21.5" width="4" height="3.5" rx="1" fill="#C49A6C" stroke={INK} strokeWidth="1.3" />
+      <Path
+        d="M14 5L6.5 14H10.5L5.5 21.5H22.5L17.5 14H21.5L14 5Z"
+        fill="#8BB896"
+        stroke={INK}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <Polygon
+        points="14,1.6 15,3.7 17.3,4 15.6,5.5 16,7.7 14,6.6 12,7.7 12.4,5.5 10.7,4 13,3.7"
+        fill="#F6D776"
+        stroke={INK}
+        strokeWidth="1.1"
+        strokeLinejoin="round"
+      />
+      <Circle cx="12" cy="12" r="1.4" fill="#E37B74" />
+      <Circle cx="16.2" cy="15.8" r="1.5" fill="#F6D776" />
+      <Circle cx="10.5" cy="18.2" r="1.5" fill="#E37B74" />
+      <Circle cx="16.8" cy="19" r="1.3" fill="#FFFDF9" />
+    </Svg>
+  );
+}
+
+export function CandyCaneIcon({ size = 20 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 28 28">
+      <Path
+        d="M10 11C10 6.5 18 6.5 18 11V23"
+        stroke={INK}
+        strokeWidth="5.4"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <Path
+        d="M10 11C10 6.5 18 6.5 18 11V23"
+        stroke="#FFFDF9"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <Path
+        d="M10.3 9.5L12.5 8.2M15.8 7.8L17.8 9.6M16.5 13.5L19.5 15M16.5 18.2L19.5 19.7"
+        stroke="#E37B74"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
+
+const GARLAND_BULBS = [
+  { x: 22, y: 11, color: "#E37B74", group: 0 },
+  { x: 66, y: 11, color: "#F6D776", group: 1 },
+  { x: 112, y: 11, color: "#8BB896", group: 0 },
+  { x: 158, y: 11, color: "#E37B74", group: 1 },
+  { x: 204, y: 11, color: "#A9D3EA", group: 0 },
+  { x: 248, y: 11, color: "#F6D776", group: 1 },
+  { x: 294, y: 11, color: "#E37B74", group: 0 },
+  { x: 338, y: 11, color: "#8BB896", group: 1 },
+];
+
+export function ChristmasGarlandBar() {
+  const pulse = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    pulse.setValue(0);
+    const loop = Animated.loop(
+      Animated.timing(pulse, {
+        toValue: 2,
+        duration: 2400,
+        easing: Easing.linear,
+        useNativeDriver: USE_NATIVE_DRIVER,
+      }),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+
+  const opacityA = pulse.interpolate({ inputRange: [0, 1, 2], outputRange: [0.08, 0.55, 0.08] });
+  const opacityB = pulse.interpolate({ inputRange: [0, 1, 2], outputRange: [0.55, 0.08, 0.55] });
+  const scaleA = pulse.interpolate({ inputRange: [0, 1, 2], outputRange: [0.8, 1.3, 0.8] });
+  const scaleB = pulse.interpolate({ inputRange: [0, 1, 2], outputRange: [1.3, 0.8, 1.3] });
+
+  return (
+    <View style={{ width: "100%", height: 28, position: "relative" }}>
+      {GARLAND_BULBS.map((bulb, idx) => {
+        const isA = bulb.group === 0;
+        return (
+          <Animated.View
+            key={idx}
+            pointerEvents="none"
+            style={{
+              position: "absolute",
+              left: `${(bulb.x / 360) * 100}%`,
+              top: bulb.y + 4.2,
+              width: 22,
+              height: 22,
+              marginLeft: -11,
+              marginTop: -11,
+              borderRadius: 11,
+              backgroundColor: bulb.color,
+              opacity: isA ? opacityA : opacityB,
+              transform: [{ scale: isA ? scaleA : scaleB }],
+            }}
+          />
+        );
+      })}
+      <Svg width="100%" height={28} viewBox="0 0 360 28" preserveAspectRatio="none">
+        <Path
+          d="M-4 4 Q45 16 90 6 Q135 16 180 6 Q225 16 270 6 Q315 16 364 4"
+          stroke="#6B8E72"
+          strokeWidth="2.2"
+          fill="none"
+        />
+        {GARLAND_BULBS.map((bulb, idx) => (
+          <G key={idx}>
+            <Rect x={bulb.x - 1.8} y={bulb.y - 1} width={3.6} height={2.5} rx={0.8} fill={INK} />
+            <Circle
+              cx={bulb.x}
+              cy={bulb.y + 4.2}
+              r={3.5}
+              fill={bulb.color}
+              stroke={INK}
+              strokeWidth="1.2"
+            />
+          </G>
+        ))}
+      </Svg>
+    </View>
   );
 }

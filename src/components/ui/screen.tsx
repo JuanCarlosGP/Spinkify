@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname } from "expo-router";
 import { useChrome } from "@/lib/layout/chrome-context";
 import { usePlayer } from "@/lib/music/player-context";
+import { useSettings } from "@/lib/settings/settings-context";
 import { colors, layout } from "@/lib/theme";
 
 export function Screen({
@@ -19,6 +20,8 @@ export function Screen({
   const pathname = usePathname();
   const chrome = useChrome();
   const { currentTrack } = usePlayer();
+  const { settings } = useSettings();
+  const bg = settings.christmasTheme ? "#FAF2EA" : colors.cream;
   const onPlayerScreen = pathname.startsWith("/player");
   const hasMini = Boolean(currentTrack) && !onPlayerScreen;
   const miniExtra = hasMini ? layout.miniPlayerHeight + layout.miniPlayerGap : 0;
@@ -30,6 +33,7 @@ export function Screen({
         style={[
           styles.fill,
           {
+            backgroundColor: bg,
             paddingTop: flush ? 0 : insets.top + 14,
             paddingBottom: bottom,
             paddingHorizontal: flush ? 0 : layout.screenPad,
@@ -43,7 +47,7 @@ export function Screen({
 
   return (
     <ScrollView
-      style={styles.fill}
+      style={[styles.fill, { backgroundColor: bg }]}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 14, paddingBottom: bottom },

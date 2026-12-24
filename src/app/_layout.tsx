@@ -14,6 +14,7 @@ import {
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CozyNav } from "@/components/layout/cozy-nav";
 import { MiniPlayer } from "@/components/layout/mini-player";
+import { SnowfallOverlay } from "@/components/layout/snowfall-overlay";
 import { ChromeProvider } from "@/lib/layout/chrome-context";
 import { LibraryProvider } from "@/lib/music/library-context";
 import { PlayerProvider } from "@/lib/music/player-context";
@@ -72,6 +73,7 @@ export default function RootLayout() {
                   </Stack>
                   <MiniPlayer />
                   <CozyNav />
+                  <SnowfallOverlay />
                 </GestureHandlerRootView>
               </ChromeProvider>
             </PlayerProvider>

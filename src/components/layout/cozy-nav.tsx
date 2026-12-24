@@ -11,6 +11,7 @@ import {
 } from "@/components/icons/kawaii-icons";
 import { webInteractiveStyle } from "@/lib/interactive";
 import { useChrome } from "@/lib/layout/chrome-context";
+import { useSettings } from "@/lib/settings/settings-context";
 import { colors, layout, shadows } from "@/lib/theme";
 import { triggerSelectionUiHaptic } from "@/lib/ui-haptics";
 import { USE_NATIVE_DRIVER } from "@/lib/use-native-driver";
@@ -25,11 +26,13 @@ function isHomeRoute(pathname: string): boolean {
 function NavTab({
   label,
   active,
+  christmas,
   onPress,
   icon,
 }: {
   label: string;
   active: boolean;
+  christmas?: boolean;
   onPress: () => void;
   icon: ReactNode;
 }) {
@@ -68,6 +71,9 @@ function NavTab({
         style={[
           styles.tabCard,
           active ? styles.tabCardActive : null,
+          active && christmas
+            ? { backgroundColor: "#CBE3CF", borderWidth: 1.5, borderColor: "#88B391" }
+            : null,
           { transform: [{ scale }] },
         ]}
       >
@@ -82,6 +88,8 @@ export function CozyNav() {
   const router = useRouter();
   const pathname = usePathname();
   const chrome = useChrome();
+  const { settings } = useSettings();
+  const isChristmas = settings.christmasTheme;
   const progress = useRef(new Animated.Value(0)).current;
 
   const homeActive = isHomeRoute(pathname);
@@ -126,36 +134,42 @@ export function CozyNav() {
         style={[
           styles.pill,
           shadows.card,
+          isChristmas ? { borderColor: "#D29B96", backgroundColor: "#FFF9F7" } : null,
           { transform: [{ translateY }, { scaleX }] },
         ]}
       >
         <NavTab
           label="Inicio"
           active={homeActive}
+          christmas={isChristmas}
           onPress={() => router.replace("/")}
           icon={<HomeHouseIcon size={40} />}
         />
         <NavTab
           label="Buscar"
           active={searchActive}
+          christmas={isChristmas}
           onPress={() => router.replace("/search")}
           icon={<SearchLeafIcon size={40} />}
         />
         <NavTab
           label="Reproductor"
           active={playerActive}
+          christmas={isChristmas}
           onPress={() => router.replace("/player")}
           icon={<HeadphonesNoteIcon size={40} />}
         />
         <NavTab
           label="Favoritos"
           active={favoritesActive}
+          christmas={isChristmas}
           onPress={() => router.replace("/favorites")}
           icon={<HeartFlowerIcon size={40} />}
         />
         <NavTab
           label="Mi Música"
           active={libraryActive}
+          christmas={isChristmas}
           onPress={() => router.replace("/library")}
           icon={<BearCassetteIcon size={40} />}
         />

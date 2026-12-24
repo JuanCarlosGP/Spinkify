@@ -1,5 +1,6 @@
 import { Image, StyleSheet, Text, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import type { CozyArtKind } from "@/lib/music/types";
+import { useSettings } from "@/lib/settings/settings-context";
 import { colors, fonts } from "@/lib/theme";
 
 const ART_SOURCES: Record<CozyArtKind, ImageSourcePropType> = {
@@ -14,6 +15,18 @@ const ART_SOURCES: Record<CozyArtKind, ImageSourcePropType> = {
   hero: require("../../../assets/art/hero-picnic.jpg"),
 };
 
+const CHRISTMAS_ART_SOURCES: Record<CozyArtKind, ImageSourcePropType> = {
+  lake: require("../../../assets/art/navidad/lake.jpeg"),
+  picnic: require("../../../assets/art/navidad/picnic.jpeg"),
+  forest: require("../../../assets/art/navidad/forest.jpeg"),
+  cloud: require("../../../assets/art/navidad/cloud.jpeg"),
+  watermelon: require("../../../assets/art/navidad/watermelon.jpeg"),
+  train: require("../../../assets/art/navidad/train.jpeg"),
+  guitar: require("../../../assets/art/navidad/guitar-bunny.jpeg"),
+  happyCloud: require("../../../assets/art/navidad/happy-cloud.jpeg"),
+  hero: require("../../../assets/art/navidad/hero-picnic.jpeg"),
+};
+
 export function CozyArtwork({
   kind,
   titleOverlay,
@@ -21,9 +34,12 @@ export function CozyArtwork({
   kind: CozyArtKind;
   titleOverlay?: string;
 }) {
+  const { settings } = useSettings();
+  const palette = settings.christmasTheme ? CHRISTMAS_ART_SOURCES : ART_SOURCES;
+
   return (
     <View style={styles.artFill}>
-      <Image source={ART_SOURCES[kind] ?? ART_SOURCES.lake} style={styles.image} resizeMode="cover" />
+      <Image source={palette[kind] ?? palette.lake} style={styles.image} resizeMode="cover" />
       {titleOverlay ? (
         <View pointerEvents="none" style={styles.overlayWrap}>
           <Text style={styles.overlayText}>{titleOverlay}</Text>

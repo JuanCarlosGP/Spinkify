@@ -5,11 +5,13 @@ const SETTINGS_KEY = "spinkify.settings.v1";
 export type AppSettings = {
   hapticsEnabled: boolean;
   compactMode: boolean;
+  christmasTheme: boolean;
 };
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   hapticsEnabled: true,
   compactMode: false,
+  christmasTheme: true,
 };
 
 export async function loadAppSettings(): Promise<AppSettings> {
