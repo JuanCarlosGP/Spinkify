@@ -484,6 +484,23 @@ export function FolderMusicIcon({ size = 22 }: { size?: number }) {
   );
 }
 
+export function MoonIcon({ size = 22 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 26 26">
+      <Path
+        d="M16.5 4.2C10.8 4.4 6.2 9 6.2 14.7C6.2 20.5 10.9 25.2 16.7 25.2C18.9 25.2 20.9 24.5 22.6 23.3C18.1 22.9 14.5 19.1 14.5 14.5C14.5 10.3 17.4 6.7 21.3 5.7C19.8 4.7 18.2 4.2 16.5 4.2Z"
+        fill="#F7D388"
+        stroke={INK}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+        transform="translate(-1.5, -1.7)"
+      />
+      <Circle cx="19.5" cy="7.5" r="1.4" fill="#F5C6D1" stroke={INK} strokeWidth="0.95" />
+      <Circle cx="21.5" cy="12" r="0.9" fill="#F7D388" />
+    </Svg>
+  );
+}
+
 export function SparkleStarIcon({ size = 24 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 26 26">

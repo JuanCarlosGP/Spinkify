@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ChevronRight, Mic, Play, RefreshCw, Search, SlidersHorizontal } from "lucide-react-native";
@@ -7,7 +7,10 @@ import {
   BearAvatarIcon,
   BellIcon,
   FlowerIcon,
+  HeartIcon,
+  MoonIcon,
   SparkleStarIcon,
+  SunIcon,
 } from "@/components/icons/kawaii-icons";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
 import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
@@ -32,9 +35,17 @@ export default function HomeScreen() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifRead, setNotifRead] = useState(false);
   const [quoteOffset, setQuoteOffset] = useState(0);
+  const [hour, setHour] = useState(() => new Date().getHours());
   const [actionTrack, setActionTrack] = useState<Track | null>(null);
 
+  useEffect(() => {
+    const id = setInterval(() => setHour(new Date().getHours()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+
   const dailyQuote = getDailyQuote(quoteOffset);
+  const dayPhase =
+    hour >= 6 && hour < 13 ? "morning" : hour >= 13 && hour < 20 ? "afternoon" : "night";
 
   const morningMix =
     recentTracks.length > 0 ? recentTracks.slice(0, 24) : tracks.slice(0, 24);
@@ -45,9 +56,18 @@ export default function HomeScreen() {
       {/* Cabecera */}
       <ScreenHeader
         left={
-          <Text numberOfLines={1} style={type.pageTitle}>
-            Hola Yenny
-          </Text>
+          <>
+            <Text numberOfLines={1} style={type.pageTitle}>
+              Hola Yenny
+            </Text>
+            {dayPhase === "morning" ? (
+              <HeartIcon size={22} filled />
+            ) : dayPhase === "afternoon" ? (
+              <SunIcon size={23} />
+            ) : (
+              <MoonIcon size={22} />
+            )}
+          </>
         }
         right={
           <>
