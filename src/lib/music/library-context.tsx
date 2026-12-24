@@ -31,7 +31,7 @@ type PersistedLibrary = {
 };
 
 const DEFAULT_PERSISTED: PersistedLibrary = {
-  userName: "Yenny",
+  userName: "Jenny",
   folders: [],
   favorites: [],
   recents: [],

@@ -64,7 +64,7 @@ export default function HomeScreen() {
         left={
           <>
             <Text numberOfLines={1} style={type.pageTitle}>
-              Hola Yenny
+              Hola Jenny
             </Text>
             {dayPhase === "morning" ? (
               <HeartIcon size={22} filled />
