@@ -1,12 +1,15 @@
 import { useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Search, X } from "lucide-react-native";
+import { SlidersHorizontal, Search, X } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
 import { SearchLeafIcon } from "@/components/icons/kawaii-icons";
+import { FoldersSheet } from "@/components/music/folders-sheet";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
 import { Screen } from "@/components/ui/screen";
+import { ScreenHeader } from "@/components/ui/screen-header";
+import { webInteractiveStyle } from "@/lib/interactive";
 import { useLibrary } from "@/lib/music/library-context";
 import { usePlayer } from "@/lib/music/player-context";
 import type { Track } from "@/lib/music/types";
@@ -28,6 +31,7 @@ export default function SearchScreen() {
   const { currentTrack, playing, playTrack, togglePlay } = usePlayer();
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<Scope>("all");
+  const [foldersOpen, setFoldersOpen] = useState(false);
   const [actionTrack, setActionTrack] = useState<Track | null>(null);
 
   const q = query.trim().toLowerCase();
@@ -51,10 +55,34 @@ export default function SearchScreen() {
 
   return (
     <Screen>
-      <View style={styles.header}>
-        <SearchLeafIcon size={28} />
-        <Text style={type.pageTitle}>Buscar</Text>
-      </View>
+      <ScreenHeader
+        left={
+          <>
+            <SearchLeafIcon size={32} />
+            <Text numberOfLines={1} style={type.pageTitle}>
+              Buscar
+            </Text>
+          </>
+        }
+        right={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Carpetas locales"
+            onPress={() => {
+              triggerUiHaptic();
+              setFoldersOpen(true);
+            }}
+            style={({ pressed }) => [
+              styles.squareBtn,
+              shadows.soft,
+              webInteractiveStyle(),
+              { opacity: pressed ? 0.84 : 1 },
+            ]}
+          >
+            <SlidersHorizontal color={colors.ink} size={19} strokeWidth={1.85} />
+          </Pressable>
+        }
+      />
 
       <View style={[styles.searchBox, shadows.soft]}>
         <Search color={colors.taupe} size={18} strokeWidth={1.85} />
@@ -213,16 +241,22 @@ export default function SearchScreen() {
         </View>
       ) : null}
 
+      <FoldersSheet open={foldersOpen} onOpenChange={setFoldersOpen} />
       <TrackActionsSheet track={actionTrack} onClose={() => setActionTrack(null)} />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
+  squareBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
     alignItems: "center",
-    gap: 8,
+    justifyContent: "center",
   },
   searchBox: {
     flexDirection: "row",

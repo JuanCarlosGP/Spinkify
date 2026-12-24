@@ -430,6 +430,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   header: {
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

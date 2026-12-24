@@ -16,6 +16,7 @@ import { FoldersSheet } from "@/components/music/folders-sheet";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
 import { Screen } from "@/components/ui/screen";
+import { ScreenHeader } from "@/components/ui/screen-header";
 import { webInteractiveStyle } from "@/lib/interactive";
 import { useLibrary } from "@/lib/music/library-context";
 import { usePlayer } from "@/lib/music/player-context";
@@ -38,40 +39,44 @@ export default function HomeScreen() {
   return (
     <Screen>
       {/* Cabecera */}
-      <View style={styles.header}>
-        <View style={styles.greetingWrap}>
-          <Text numberOfLines={1} style={styles.greeting}>
-            ¡Hola, {userName}!
-          </Text>
-          <SunIcon size={26} />
-          <SproutIcon size={24} />
-        </View>
-        <View style={styles.headerActions}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Avisos y estado de carpetas"
-            onPress={() => {
-              triggerUiHaptic();
-              setNotifRead(true);
-              setNotifOpen(true);
-            }}
-            style={({ pressed }) => [styles.bellBtn, webInteractiveStyle(), { opacity: pressed ? 0.78 : 1 }]}
-          >
-            <BellIcon size={24} unread={!notifRead && folders.length === 0} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Carpetas y perfil"
-            onPress={() => {
-              triggerUiHaptic();
-              setFoldersOpen(true);
-            }}
-            style={({ pressed }) => [webInteractiveStyle(), { opacity: pressed ? 0.84 : 1 }]}
-          >
-            <BearAvatarIcon size={40} />
-          </Pressable>
-        </View>
-      </View>
+      <ScreenHeader
+        left={
+          <>
+            <Text numberOfLines={1} style={styles.greeting}>
+              ¡Hola, {userName}!
+            </Text>
+            <SunIcon size={24} />
+            <SproutIcon size={22} />
+          </>
+        }
+        right={
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Avisos y estado de carpetas"
+              onPress={() => {
+                triggerUiHaptic();
+                setNotifRead(true);
+                setNotifOpen(true);
+              }}
+              style={({ pressed }) => [styles.bellBtn, webInteractiveStyle(), { opacity: pressed ? 0.78 : 1 }]}
+            >
+              <BellIcon size={24} unread={!notifRead && folders.length === 0} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Carpetas y perfil"
+              onPress={() => {
+                triggerUiHaptic();
+                setFoldersOpen(true);
+              }}
+              style={({ pressed }) => [webInteractiveStyle(), { opacity: pressed ? 0.84 : 1 }]}
+            >
+              <BearAvatarIcon size={40} />
+            </Pressable>
+          </>
+        }
+      />
 
       {/* Buscador píldora */}
       <View style={[styles.searchBar, shadows.soft]}>

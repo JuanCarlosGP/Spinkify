@@ -5,6 +5,7 @@ import { BunnyStickerIcon, HeartFlowerIcon } from "@/components/icons/kawaii-ico
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
 import { Screen } from "@/components/ui/screen";
+import { ScreenHeader } from "@/components/ui/screen-header";
 import { useLibrary } from "@/lib/music/library-context";
 import { usePlayer } from "@/lib/music/player-context";
 import type { Track } from "@/lib/music/types";
@@ -28,15 +29,24 @@ export default function FavoritesScreen() {
 
   return (
     <Screen>
-      <View style={styles.header}>
-        <HeartFlowerIcon size={30} />
-        <View style={styles.headerMeta}>
-          <Text style={type.pageTitle}>Favoritos</Text>
-          <Text style={type.meta}>
-            {favoriteTracks.length} {favoriteTracks.length === 1 ? "canción guardada" : "canciones guardadas"}
-          </Text>
-        </View>
-      </View>
+      <ScreenHeader
+        left={
+          <>
+            <HeartFlowerIcon size={32} />
+            <Text numberOfLines={1} style={type.pageTitle}>
+              Favoritos
+            </Text>
+          </>
+        }
+        right={
+          <View style={[styles.countBadge, shadows.soft]}>
+            <Text style={styles.countBadgeText}>
+              {favoriteTracks.length}{" "}
+              {favoriteTracks.length === 1 ? "canción" : "canciones"}
+            </Text>
+          </View>
+        }
+      />
 
       {favoriteTracks.length > 0 ? (
         <View style={styles.actionsRow}>
@@ -112,13 +122,20 @@ export default function FavoritesScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
+  countBadge: {
+    height: 36,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    backgroundColor: colors.pinkSoft,
+    borderWidth: 1,
+    borderColor: colors.pink,
     alignItems: "center",
-    gap: 10,
+    justifyContent: "center",
   },
-  headerMeta: {
-    gap: 1,
+  countBadgeText: {
+    fontFamily: fonts.sansBold,
+    fontSize: 12.5,
+    color: colors.ink,
   },
   actionsRow: {
     flexDirection: "row",

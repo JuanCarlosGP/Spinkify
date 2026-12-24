@@ -28,7 +28,7 @@ export function Screen({
         style={[
           styles.fill,
           {
-            paddingTop: flush ? 0 : insets.top + 10,
+            paddingTop: flush ? 0 : insets.top + 14,
             paddingBottom: bottom,
             paddingHorizontal: flush ? 0 : layout.screenPad,
           },
@@ -44,7 +44,7 @@ export function Screen({
       style={styles.fill}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top + 12, paddingBottom: bottom },
+        { paddingTop: insets.top + 14, paddingBottom: bottom },
       ]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
@@ -61,6 +61,6 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: layout.screenPad,
-    gap: 20,
+    gap: 18,
   },
 });

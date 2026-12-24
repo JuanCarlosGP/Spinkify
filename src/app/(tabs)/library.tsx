@@ -23,6 +23,7 @@ import { FoldersSheet } from "@/components/music/folders-sheet";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
 import { Screen } from "@/components/ui/screen";
+import { ScreenHeader } from "@/components/ui/screen-header";
 import { webInteractiveStyle } from "@/lib/interactive";
 import { useLibrary } from "@/lib/music/library-context";
 import { usePlayer } from "@/lib/music/player-context";
@@ -119,47 +120,53 @@ export default function LibraryScreen() {
   return (
     <Screen>
       {/* Cabecera */}
-      <View style={styles.header}>
-        <View style={styles.titleWrap}>
-          <BearNoteIcon size={28} />
-          <Text style={type.pageTitle}>Mi Música</Text>
-        </View>
-        <View style={styles.headerBtns}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Buscar en mi música"
-            onPress={() => {
-              triggerUiHaptic();
-              router.push("/search");
-            }}
-            style={({ pressed }) => [
-              styles.squareBtn,
-              shadows.soft,
-              webInteractiveStyle(),
-              { opacity: pressed ? 0.84 : 1 },
-            ]}
-          >
-            <Search color={colors.ink} size={19} strokeWidth={1.85} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Carpetas locales y filtros"
-            onPress={() => {
-              triggerUiHaptic();
-              setFoldersOpen(true);
-            }}
-            style={({ pressed }) => [
-              styles.squareBtn,
-              shadows.soft,
-              webInteractiveStyle(),
-              { opacity: pressed ? 0.84 : 1 },
-            ]}
-          >
-            <SlidersHorizontal color={colors.ink} size={19} strokeWidth={1.85} />
-            {folders.length === 0 ? <View style={styles.folderDot} /> : null}
-          </Pressable>
-        </View>
-      </View>
+      <ScreenHeader
+        left={
+          <>
+            <BearNoteIcon size={32} />
+            <Text numberOfLines={1} style={type.pageTitle}>
+              Mi Música
+            </Text>
+          </>
+        }
+        right={
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Buscar en mi música"
+              onPress={() => {
+                triggerUiHaptic();
+                router.push("/search");
+              }}
+              style={({ pressed }) => [
+                styles.squareBtn,
+                shadows.soft,
+                webInteractiveStyle(),
+                { opacity: pressed ? 0.84 : 1 },
+              ]}
+            >
+              <Search color={colors.ink} size={19} strokeWidth={1.85} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Carpetas locales y filtros"
+              onPress={() => {
+                triggerUiHaptic();
+                setFoldersOpen(true);
+              }}
+              style={({ pressed }) => [
+                styles.squareBtn,
+                shadows.soft,
+                webInteractiveStyle(),
+                { opacity: pressed ? 0.84 : 1 },
+              ]}
+            >
+              <SlidersHorizontal color={colors.ink} size={19} strokeWidth={1.85} />
+              {folders.length === 0 ? <View style={styles.folderDot} /> : null}
+            </Pressable>
+          </>
+        }
+      />
 
       {/* Filtros píldora */}
       <ScrollView
