@@ -70,7 +70,7 @@ async function main() {
   const title = isApk ? "Nueva APK de Spinkify lista" : "Nueva actualización de Spinkify";
   const body = isApk
     ? "Hay una nueva versión instalable de Spinkify. Ábrela desde la campanita."
-    : `Hay mejoras listas (${mode}). Toca para aplicar la actualización.`;
+    : "Hay mejoras listas ♥️ Toca para aplicar la actualización.";
   const data = isApk
     ? { apk: true, kind: "apk" }
     : { ota: true, kind: "ota", channel: mode };
