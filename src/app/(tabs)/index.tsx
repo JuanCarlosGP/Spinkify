@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { ChevronRight, Mic, Play, Search, SlidersHorizontal } from "lucide-react-native";
+import { ChevronRight, Mic, Play, RefreshCw, Search, SlidersHorizontal } from "lucide-react-native";
 import { CozyArtwork, CozyCover } from "@/components/art/cozy-art";
-import { BearAvatarIcon, BellIcon, FlowerIcon } from "@/components/icons/kawaii-icons";
+import {
+  BearAvatarIcon,
+  BellIcon,
+  FlowerIcon,
+  SparkleStarIcon,
+} from "@/components/icons/kawaii-icons";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
 import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
 import { FoldersSheet } from "@/components/music/folders-sheet";
@@ -12,6 +17,7 @@ import { TrackRow } from "@/components/music/track-row";
 import { Screen } from "@/components/ui/screen";
 import { ScreenHeader } from "@/components/ui/screen-header";
 import { webInteractiveStyle } from "@/lib/interactive";
+import { getDailyQuote } from "@/lib/music/daily-quotes";
 import { useLibrary } from "@/lib/music/library-context";
 import { usePlayer } from "@/lib/music/player-context";
 import type { Track } from "@/lib/music/types";
@@ -25,7 +31,10 @@ export default function HomeScreen() {
   const [foldersOpen, setFoldersOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifRead, setNotifRead] = useState(false);
+  const [quoteOffset, setQuoteOffset] = useState(0);
   const [actionTrack, setActionTrack] = useState<Track | null>(null);
+
+  const dailyQuote = getDailyQuote(quoteOffset);
 
   const morningMix =
     recentTracks.length > 0 ? recentTracks.slice(0, 24) : tracks.slice(0, 24);
@@ -157,6 +166,31 @@ export default function HomeScreen() {
             <CozyArtwork kind="hero" />
           </Pressable>
         </View>
+
+        {/* Frase diaria */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Frase del día, toca para ver otra"
+          onPress={() => {
+            triggerUiHaptic();
+            setQuoteOffset((prev) => prev + 1);
+          }}
+          style={({ pressed }) => [
+            styles.quoteCard,
+            shadows.soft,
+            webInteractiveStyle(),
+            { opacity: pressed ? 0.92 : 1 },
+          ]}
+        >
+          <View style={styles.quoteBadge}>
+            <SparkleStarIcon size={22} />
+          </View>
+          <View style={styles.quoteBody}>
+            <Text style={styles.quoteTag}>Nota del día</Text>
+            <Text style={styles.quoteText}>{dailyQuote}</Text>
+          </View>
+          <RefreshCw color={colors.taupe} size={15} strokeWidth={1.8} />
+        </Pressable>
       </View>
 
       {/* Tus Playlists Favoritas */}
@@ -393,6 +427,45 @@ const styles = StyleSheet.create({
     minHeight: 148,
     borderLeftWidth: 1,
     borderLeftColor: colors.border,
+  },
+  quoteCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: colors.card,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+  },
+  quoteBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 13,
+    backgroundColor: colors.peachSoft,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  quoteBody: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  quoteTag: {
+    fontFamily: fonts.sansBold,
+    fontSize: 11,
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
+    color: colors.taupe,
+  },
+  quoteText: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 13.5,
+    lineHeight: 19,
+    color: colors.ink,
   },
   carousel: {
     gap: 12,

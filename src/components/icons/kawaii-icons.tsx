@@ -484,6 +484,22 @@ export function FolderMusicIcon({ size = 22 }: { size?: number }) {
   );
 }
 
+export function SparkleStarIcon({ size = 24 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 26 26">
+      <Path
+        d="M13 3.2C14.1 8.4 17.6 11.9 22.8 13C17.6 14.1 14.1 17.6 13 22.8C11.9 17.6 8.4 14.1 3.2 13C8.4 11.9 11.9 8.4 13 3.2Z"
+        fill="#F7D388"
+        stroke={INK}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <Circle cx="20.5" cy="5.5" r="1.5" fill="#F5C6D1" stroke={INK} strokeWidth="1" />
+      <Circle cx="5.5" cy="20" r="1.2" fill="#98C2A1" stroke={INK} strokeWidth="0.9" />
+    </Svg>
+  );
+}
+
 /** Decorative Osito Blanco character sticker for empty states & cozy cards. */
 export function BearStickerIcon({ size = 96 }: { size?: number }) {
   return (
