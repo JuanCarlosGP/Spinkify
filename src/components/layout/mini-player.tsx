@@ -18,7 +18,7 @@ export function MiniPlayer() {
 
   const progress = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
   const bottomOffset =
-    layout.navHeight + Math.max(insets.bottom, 10) + layout.miniPlayerGap - 4;
+    layout.navHeight + Math.max(insets.bottom, 10) + 10;
 
   return (
     <View

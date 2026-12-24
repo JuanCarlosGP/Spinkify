@@ -140,7 +140,7 @@ export const shadows = {
 };
 
 export const layout = {
-  navHeight: 74,
+  navHeight: 82,
   miniPlayerHeight: 64,
   miniPlayerGap: 10,
   screenPad: 20,

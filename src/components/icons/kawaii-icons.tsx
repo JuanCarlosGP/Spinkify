@@ -125,28 +125,39 @@ export function BearNoteIcon({ size = 28 }: { size?: number }) {
   );
 }
 
-export function HomeHouseIcon({ size = 31 }: { size?: number }) {
+export function HomeHouseIcon({ size = 34 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 30 30">
+    <Svg width={size} height={size} viewBox="0 0 34 34">
+      {/* Bear ears peeking behind roof */}
+      <Circle cx="10.2" cy="10.6" r="3.4" fill="#F2DEC2" stroke={INK} strokeWidth="1.55" />
+      <Circle cx="23.8" cy="10.6" r="3.4" fill="#F2DEC2" stroke={INK} strokeWidth="1.55" />
+      <Circle cx="10.2" cy="10.6" r="1.5" fill="#EAA599" />
+      <Circle cx="23.8" cy="10.6" r="1.5" fill="#EAA599" />
+      {/* House body */}
       <Path
-        d="M5.5 13.8L15 5.8L24.5 13.8V24C24.5 24.7 24 25.2 23.3 25.2H6.7C6 25.2 5.5 24.7 5.5 24V13.8Z"
+        d="M7.5 15.2L17 7.6L26.5 15.2V26.2C26.5 26.8 26 27.2 25.4 27.2H8.6C8 27.2 7.5 26.8 7.5 26.2V15.2Z"
         fill="#FFFBF6"
         stroke={INK}
-        strokeWidth="1.7"
+        strokeWidth="1.65"
         strokeLinejoin="round"
       />
+      {/* Roof */}
       <Path
-        d="M4 14.2L15 4.8L26 14.2L24.3 15.6L15 7.7L5.7 15.6Z"
+        d="M5.6 15.8L17 6.8L28.4 15.8L26.7 17.3L17 9.6L7.3 17.3Z"
         fill="#EAA599"
         stroke={INK}
-        strokeWidth="1.6"
+        strokeWidth="1.55"
         strokeLinejoin="round"
       />
-      <Rect x="7.8" y="16.5" width="3.8" height="3.8" rx="0.9" fill="#AECBD6" stroke={INK} strokeWidth="1.35" />
-      <Rect x="18.4" y="16.5" width="3.8" height="3.8" rx="0.9" fill="#AECBD6" stroke={INK} strokeWidth="1.35" />
+      {/* Bushes on corners */}
+      <Path d="M5.8 27.2C5.2 25.4 6.8 24.2 8.2 25.2C8.8 24.4 10 25 9.8 27.2Z" fill="#98C2A1" stroke={INK} strokeWidth="1.2" />
+      <Path d="M24.2 27.2C24 25 25.2 24.4 25.8 25.2C27.2 24.2 28.8 25.4 28.2 27.2Z" fill="#98C2A1" stroke={INK} strokeWidth="1.2" />
+      {/* Windows & arched door */}
+      <Rect x="9.6" y="18.2" width="3.5" height="3.5" rx="0.7" fill="#CFE2EC" stroke={INK} strokeWidth="1.3" />
+      <Rect x="20.9" y="18.2" width="3.5" height="3.5" rx="0.7" fill="#CFE2EC" stroke={INK} strokeWidth="1.3" />
       <Path
-        d="M12.7 25.2V18.8C12.7 17.5 13.7 16.5 15 16.5C16.3 16.5 17.3 17.5 17.3 18.8V25.2Z"
-        fill="#F2D0A4"
+        d="M14.7 27.2V21.2C14.7 20 15.7 19 17 19C18.3 19 19.3 20 19.3 21.2V27.2Z"
+        fill="#D99B78"
         stroke={INK}
         strokeWidth="1.45"
       />
@@ -154,26 +165,27 @@ export function HomeHouseIcon({ size = 31 }: { size?: number }) {
   );
 }
 
-export function SearchLeafIcon({ size = 31 }: { size?: number }) {
+export function SearchLeafIcon({ size = 34 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 30 30">
+    <Svg width={size} height={size} viewBox="0 0 34 34">
       {/* Handle */}
-      <Line x1="18.6" y1="18.6" x2="25.2" y2="25.2" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />
-      <Line x1="18.6" y1="18.6" x2="25.2" y2="25.2" stroke="#D9B48F" strokeWidth="1.4" strokeLinecap="round" />
-      {/* Sky blue lens */}
-      <Circle cx="13.2" cy="13.2" r="8" fill="#AECBD6" stroke={INK} strokeWidth="1.8" />
-      <Path d="M8.8 11.2C9.4 9.2 11 8 13.2 7.8" stroke="#FFFBF6" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-      {/* Sprout emerging from top-right rim */}
-      <Path d="M20.2 8.2L22 5.8" stroke={INK} strokeWidth="1.35" strokeLinecap="round" />
+      <Line x1="20.5" y1="20.5" x2="27.5" y2="27.5" stroke={INK} strokeWidth="4.2" strokeLinecap="round" />
+      <Line x1="20.5" y1="20.5" x2="27.5" y2="27.5" stroke="#D19877" strokeWidth="2" strokeLinecap="round" />
+      {/* Outer rim & sky blue lens */}
+      <Circle cx="14.5" cy="14.5" r="8.8" fill="#C7B8AA" stroke={INK} strokeWidth="1.65" />
+      <Circle cx="14.5" cy="14.5" r="6.7" fill="#DAEBF2" stroke={INK} strokeWidth="1.35" />
+      <Path d="M10.4 12.6C11 10.6 12.5 9.5 14.5 9.3" stroke="#FFFBF6" strokeWidth="1.6" strokeLinecap="round" fill="none" />
+      {/* Two-leaf sprout on top-right rim */}
+      <Path d="M21.4 9.2L23.5 6.8" stroke={INK} strokeWidth="1.35" strokeLinecap="round" />
       <Path
-        d="M21.8 6C19.6 5.2 19 3 21.2 2.4C22.4 3.4 22.4 4.8 21.8 6Z"
+        d="M23.3 7C21 6.3 20.5 4 22.8 3.3C24 4.3 24 5.8 23.3 7Z"
         fill="#98C2A1"
         stroke={INK}
         strokeWidth="1.25"
         strokeLinejoin="round"
       />
       <Path
-        d="M22.1 6.2C24.4 6.2 25.8 4.6 25 2.7C23.2 3.1 22.2 4.6 22.1 6.2Z"
+        d="M23.6 7.1C26 7.2 27.5 5.6 26.8 3.7C24.8 4 23.8 5.5 23.6 7.1Z"
         fill="#BCE0C4"
         stroke={INK}
         strokeWidth="1.25"
@@ -183,67 +195,84 @@ export function SearchLeafIcon({ size = 31 }: { size?: number }) {
   );
 }
 
-export function HeadphonesNoteIcon({ size = 31 }: { size?: number }) {
+export function HeadphonesNoteIcon({ size = 34 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 30 30">
+    <Svg width={size} height={size} viewBox="0 0 34 34">
+      {/* Sage green headband */}
       <Path
-        d="M5.5 17.5V14.2C5.5 9 9.7 4.8 15 4.8C20.3 4.8 24.5 9 24.5 14.2V17.5"
+        d="M6.8 19.2V15.5C6.8 9.9 11.4 5.3 17 5.3C22.6 5.3 27.2 9.9 27.2 15.5V19.2"
         stroke={INK}
-        strokeWidth="2.4"
+        strokeWidth="4.4"
         strokeLinecap="round"
         fill="none"
       />
       <Path
-        d="M5.5 17.5V14.2C5.5 9 9.7 4.8 15 4.8C20.3 4.8 24.5 9 24.5 14.2V17.5"
-        stroke="#F7D388"
-        strokeWidth="1"
+        d="M6.8 19.2V15.5C6.8 9.9 11.4 5.3 17 5.3C22.6 5.3 27.2 9.9 27.2 15.5V19.2"
+        stroke="#A4C9AC"
+        strokeWidth="2.1"
         strokeLinecap="round"
         fill="none"
       />
-      <Rect x="3.8" y="15.8" width="4.8" height="8.4" rx="2.4" fill="#F2D0A4" stroke={INK} strokeWidth="1.65" />
-      <Rect x="21.4" y="15.8" width="4.8" height="8.4" rx="2.4" fill="#F2D0A4" stroke={INK} strokeWidth="1.65" />
-      <Path d="M13.2 20.6V13.4L18.4 12.1V18.8" stroke={INK} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      <Ellipse cx="11.6" cy="21" rx="2.2" ry="1.7" fill="#98C2A1" stroke={INK} strokeWidth="1.35" />
-      <Ellipse cx="16.8" cy="19.4" rx="2.2" ry="1.7" fill="#F5C6D1" stroke={INK} strokeWidth="1.35" />
+      {/* Left & right cozy earcups */}
+      <Rect x="4.2" y="16.5" width="4.8" height="9.2" rx="2.4" fill="#F2B8B0" stroke={INK} strokeWidth="1.5" />
+      <Rect x="8.6" y="17.8" width="2.3" height="6.6" rx="1.1" fill="#BCE0C4" stroke={INK} strokeWidth="1.2" />
+      <Rect x="25" y="16.5" width="4.8" height="9.2" rx="2.4" fill="#F2B8B0" stroke={INK} strokeWidth="1.5" />
+      <Rect x="23.1" y="17.8" width="2.3" height="6.6" rx="1.1" fill="#BCE0C4" stroke={INK} strokeWidth="1.2" />
+      {/* Double eighth note inside */}
+      <Path d="M15.8 23V14.6L21 13.2V21.2" stroke={INK} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d="M15.8 23V14.6L21 13.2V21.2" stroke="#E8B98D" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Ellipse cx="14.2" cy="23.3" rx="2.3" ry="1.8" fill="#E8B98D" stroke={INK} strokeWidth="1.35" />
+      <Ellipse cx="19.4" cy="21.6" rx="2.3" ry="1.8" fill="#E8B98D" stroke={INK} strokeWidth="1.35" />
     </Svg>
   );
 }
 
-export function HeartFlowerIcon({ size = 31 }: { size?: number }) {
+export function HeartFlowerIcon({ size = 34 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 30 30">
+    <Svg width={size} height={size} viewBox="0 0 34 34">
+      {/* Two little green leaves peeking right */}
+      <Path d="M24.2 13.8C25.8 11.4 28.4 10.6 29.4 12.2C28.2 14 26.2 14.8 24.2 13.8Z" fill="#98C2A1" stroke={INK} strokeWidth="1.25" />
+      <Path d="M24.4 15.8C26.8 14.8 28.8 15.4 28.6 17.2C26.8 17.8 25.2 17.2 24.4 15.8Z" fill="#BCE0C4" stroke={INK} strokeWidth="1.25" />
+      {/* Plump coral-pink heart */}
       <Path
-        d="M14.2 24.6C14.2 24.6 4.4 18.4 4.4 11.4C4.4 8 7 5.5 10.1 5.5C12.1 5.5 13.5 6.5 14.2 7.9C14.9 6.5 16.3 5.5 18.3 5.5C21.4 5.5 24 8 24 11.4C24 18.4 14.2 24.6 14.2 24.6Z"
-        fill="#F5C6D1"
+        d="M15.4 26.6C15.4 26.6 5 19.9 5 12.5C5 8.8 7.9 6.1 11.2 6.1C13.3 6.1 14.7 7.1 15.4 8.6C16.1 7.1 17.5 6.1 19.6 6.1C22.9 6.1 25.8 8.8 25.8 12.5C25.8 19.9 15.4 26.6 15.4 26.6Z"
+        fill="#F4A8B2"
         stroke={INK}
-        strokeWidth="1.7"
+        strokeWidth="1.65"
         strokeLinejoin="round"
       />
-      <Circle cx="20.6" cy="16.2" r="1.8" fill="#FFFBF6" stroke={INK} strokeWidth="1.15" />
-      <Circle cx="23.4" cy="18.2" r="1.8" fill="#FFFBF6" stroke={INK} strokeWidth="1.15" />
-      <Circle cx="22.3" cy="21.4" r="1.8" fill="#FFFBF6" stroke={INK} strokeWidth="1.15" />
-      <Circle cx="18.9" cy="21.4" r="1.8" fill="#FFFBF6" stroke={INK} strokeWidth="1.15" />
-      <Circle cx="17.8" cy="18.2" r="1.8" fill="#FFFBF6" stroke={INK} strokeWidth="1.15" />
-      <Circle cx="20.6" cy="19.1" r="1.7" fill="#F7D388" stroke={INK} strokeWidth="1.15" />
+      {/* White highlight */}
+      <Path d="M8.6 11.2C8.8 9.6 10 8.6 11.4 8.4" stroke="#FFFBF6" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+      {/* 5-petal cream daisy */}
+      <Circle cx="23.2" cy="18.2" r="2" fill="#FFFBF6" stroke={INK} strokeWidth="1.2" />
+      <Circle cx="26.3" cy="20.4" r="2" fill="#FFFBF6" stroke={INK} strokeWidth="1.2" />
+      <Circle cx="25.1" cy="23.9" r="2" fill="#FFFBF6" stroke={INK} strokeWidth="1.2" />
+      <Circle cx="21.3" cy="23.9" r="2" fill="#FFFBF6" stroke={INK} strokeWidth="1.2" />
+      <Circle cx="20.1" cy="20.4" r="2" fill="#FFFBF6" stroke={INK} strokeWidth="1.2" />
+      <Circle cx="23.2" cy="21.4" r="1.9" fill="#F7D388" stroke={INK} strokeWidth="1.15" />
     </Svg>
   );
 }
 
-export function BearCassetteIcon({ size = 31 }: { size?: number }) {
+export function BearCassetteIcon({ size = 34 }: { size?: number }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 30 30">
-      <Circle cx="7.4" cy="8.4" r="3" fill="#EED2B0" stroke={INK} strokeWidth="1.55" />
-      <Circle cx="17.8" cy="8.4" r="3" fill="#EED2B0" stroke={INK} strokeWidth="1.55" />
-      <Ellipse cx="12.6" cy="13.2" rx="7.2" ry="5.9" fill="#F2DEC2" stroke={INK} strokeWidth="1.55" />
-      <Circle cx="10" cy="12.7" r="1" fill={INK} />
-      <Circle cx="15.2" cy="12.7" r="1" fill={INK} />
-      <Ellipse cx="12.6" cy="14.2" rx="1.2" ry="0.8" fill={INK} />
-      {/* Pastel pink-coral cassette */}
-      <Rect x="8.2" y="16" width="16.4" height="10" rx="2.4" fill="#F5C6D1" stroke={INK} strokeWidth="1.6" />
-      <Rect x="10.4" y="18" width="12" height="3.8" rx="1.1" fill="#FFFBF6" stroke={INK} strokeWidth="1.2" />
-      <Circle cx="13.4" cy="19.9" r="1.2" fill={INK} />
-      <Circle cx="19.4" cy="19.9" r="1.2" fill={INK} />
-      <Polygon points="11.2,26 12.6,23.6 20.2,23.6 21.6,26" fill="#EAA599" stroke={INK} strokeWidth="1.1" />
+    <Svg width={size} height={size} viewBox="0 0 34 34">
+      <Circle cx="8.2" cy="9.2" r="3.4" fill="#EED2B0" stroke={INK} strokeWidth="1.55" />
+      <Circle cx="20.6" cy="9.2" r="3.4" fill="#EED2B0" stroke={INK} strokeWidth="1.55" />
+      <Circle cx="8.2" cy="9.2" r="1.5" fill="#F2B8B0" />
+      <Circle cx="20.6" cy="9.2" r="1.5" fill="#F2B8B0" />
+      <Ellipse cx="14.4" cy="15.2" rx="8.8" ry="7.4" fill="#F4DEC2" stroke={INK} strokeWidth="1.55" />
+      <Circle cx="11.2" cy="14.4" r="1.15" fill={INK} />
+      <Circle cx="17.6" cy="14.4" r="1.15" fill={INK} />
+      <Ellipse cx="9.2" cy="16.4" rx="1.8" ry="1" fill="#F4A8B2" opacity="0.8" />
+      <Ellipse cx="19.6" cy="16.4" rx="1.8" ry="1" fill="#F4A8B2" opacity="0.8" />
+      <Ellipse cx="14.4" cy="16.1" rx="1.4" ry="0.95" fill={INK} />
+      {/* Pastel pink cassette overlapping bottom-right */}
+      <Rect x="12.5" y="17.6" width="16.8" height="11" rx="2.3" fill="#EBB1B5" stroke={INK} strokeWidth="1.55" />
+      <Rect x="14.6" y="19.5" width="12.6" height="4.2" rx="1" fill="#FFFBF6" stroke={INK} strokeWidth="1.2" />
+      <Circle cx="17.6" cy="21.6" r="1.25" fill={INK} />
+      <Circle cx="24.2" cy="21.6" r="1.25" fill={INK} />
+      <Polygon points="15.4,28.6 17,26 24.8,26 26.4,28.6" fill="#D4959A" stroke={INK} strokeWidth="1.15" />
     </Svg>
   );
 }

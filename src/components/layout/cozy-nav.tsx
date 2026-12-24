@@ -10,7 +10,7 @@ import {
   SearchLeafIcon,
 } from "@/components/icons/kawaii-icons";
 import { webInteractiveStyle } from "@/lib/interactive";
-import { colors, fonts, layout, shadows } from "@/lib/theme";
+import { colors, fonts, shadows } from "@/lib/theme";
 import { triggerSelectionUiHaptic } from "@/lib/ui-haptics";
 import { USE_NATIVE_DRIVER } from "@/lib/use-native-driver";
 
@@ -35,7 +35,7 @@ function NavTab({
   const animateBounce = () => {
     Animated.sequence([
       Animated.spring(scale, {
-        toValue: 0.9,
+        toValue: 0.92,
         speed: 35,
         bounciness: 6,
         useNativeDriver: USE_NATIVE_DRIVER,
@@ -61,19 +61,21 @@ function NavTab({
       }}
       style={[styles.tabBtn, webInteractiveStyle()]}
     >
-      <Animated.View style={[styles.tabInner, { transform: [{ scale }] }]}>
-        <View style={styles.iconBox}>
-          {icon}
-          {active ? <View style={styles.activeDot} /> : null}
-        </View>
-        <View style={[styles.labelPill, active ? styles.labelPillActive : null]}>
-          <Text
-            numberOfLines={1}
-            style={[styles.labelText, active ? styles.labelTextActive : null]}
-          >
-            {label}
-          </Text>
-        </View>
+      <Animated.View
+        style={[
+          styles.tabCard,
+          active ? styles.tabCardActive : null,
+          { transform: [{ scale }] },
+        ]}
+      >
+        {active ? <View style={styles.activeDot} /> : null}
+        <View style={styles.iconBox}>{icon}</View>
+        <Text
+          numberOfLines={1}
+          style={[styles.labelText, active ? styles.labelTextActive : null]}
+        >
+          {label}
+        </Text>
       </Animated.View>
     </Pressable>
   );
@@ -91,112 +93,111 @@ export function CozyNav() {
   const libraryActive =
     pathname.startsWith("/library") || pathname.startsWith("/collection");
 
+  const bottomOffset = Math.max(insets.bottom, 10);
+
   return (
     <View
+      pointerEvents="box-none"
       style={[
-        styles.bar,
-        shadows.card,
-        {
-          paddingBottom: Math.max(insets.bottom, 10),
-          minHeight: layout.navHeight + Math.max(insets.bottom, 0),
-        },
+        styles.host,
+        { bottom: bottomOffset },
         Platform.OS === "web" ? ({ position: "fixed" } as object) : null,
       ]}
     >
-      <NavTab
-        label="Inicio"
-        active={homeActive}
-        onPress={() => router.replace("/")}
-        icon={<HomeHouseIcon size={31} />}
-      />
-      <NavTab
-        label="Buscar"
-        active={searchActive}
-        onPress={() => router.replace("/search")}
-        icon={<SearchLeafIcon size={31} />}
-      />
-      <NavTab
-        label="Reproductor"
-        active={playerActive}
-        onPress={() => router.replace("/player")}
-        icon={<HeadphonesNoteIcon size={31} />}
-      />
-      <NavTab
-        label="Favoritos"
-        active={favoritesActive}
-        onPress={() => router.replace("/favorites")}
-        icon={<HeartFlowerIcon size={31} />}
-      />
-      <NavTab
-        label="Mi Música"
-        active={libraryActive}
-        onPress={() => router.replace("/library")}
-        icon={<BearCassetteIcon size={31} />}
-      />
+      <View style={[styles.pill, shadows.card]}>
+        <NavTab
+          label="Inicio"
+          active={homeActive}
+          onPress={() => router.replace("/")}
+          icon={<HomeHouseIcon size={33} />}
+        />
+        <NavTab
+          label="Buscar"
+          active={searchActive}
+          onPress={() => router.replace("/search")}
+          icon={<SearchLeafIcon size={33} />}
+        />
+        <NavTab
+          label="Reproductor"
+          active={playerActive}
+          onPress={() => router.replace("/player")}
+          icon={<HeadphonesNoteIcon size={33} />}
+        />
+        <NavTab
+          label="Favoritos"
+          active={favoritesActive}
+          onPress={() => router.replace("/favorites")}
+          icon={<HeartFlowerIcon size={33} />}
+        />
+        <NavTab
+          label="Mi Música"
+          active={libraryActive}
+          onPress={() => router.replace("/library")}
+          icon={<BearCassetteIcon size={33} />}
+        />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: {
+  host: {
     position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.card,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderColor: colors.border,
+    left: 12,
+    right: 12,
+    zIndex: 40,
+  },
+  pill: {
+    backgroundColor: "#FFFDF9",
+    borderRadius: 28,
+    borderWidth: 1.5,
+    borderColor: "#CBB59D",
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-around",
-    paddingTop: 8,
+    justifyContent: "space-between",
     paddingHorizontal: 8,
-    zIndex: 40,
+    paddingVertical: 5,
+    minHeight: 72,
   },
   tabBtn: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-  tabInner: {
-    alignItems: "center",
-    gap: 2,
-  },
-  iconBox: {
-    position: "relative",
-    width: 36,
-    height: 32,
+  tabCard: {
+    width: "100%",
+    maxWidth: 74,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
+    gap: 2,
+    position: "relative",
+  },
+  tabCardActive: {
+    backgroundColor: "#D1E4D6",
   },
   activeDot: {
     position: "absolute",
-    top: -1,
-    right: -2,
-    width: 9,
-    height: 9,
+    top: 6,
+    right: 7,
+    width: 7,
+    height: 7,
     borderRadius: 999,
-    backgroundColor: colors.sage,
-    borderWidth: 1.5,
-    borderColor: colors.card,
+    backgroundColor: "#94BD9F",
   },
-  labelPill: {
-    paddingHorizontal: 8,
-    paddingVertical: 1.5,
-    borderRadius: 999,
-  },
-  labelPillActive: {
-    backgroundColor: "#D6E8DA",
+  iconBox: {
+    width: 36,
+    height: 33,
+    alignItems: "center",
+    justifyContent: "center",
   },
   labelText: {
     fontFamily: fonts.sansSemiBold,
-    fontSize: 9.5,
-    lineHeight: 12,
-    color: colors.taupe,
+    fontSize: 10,
+    lineHeight: 13,
+    color: colors.inkSoft,
   },
   labelTextActive: {
     fontFamily: fonts.sansBold,
