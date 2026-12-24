@@ -43,8 +43,8 @@ export default function HomeScreen() {
           <Text numberOfLines={1} style={styles.greeting}>
             ¡Hola, {userName}!
           </Text>
-          <SunIcon size={22} />
-          <SproutIcon size={20} />
+          <SunIcon size={26} />
+          <SproutIcon size={24} />
         </View>
         <View style={styles.headerActions}>
           <Pressable
@@ -302,8 +302,8 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontFamily: fonts.sansExtraBold,
-    fontSize: 25,
-    lineHeight: 31,
+    fontSize: 27,
+    lineHeight: 33,
     letterSpacing: -0.3,
     color: colors.ink,
     flexShrink: 1,

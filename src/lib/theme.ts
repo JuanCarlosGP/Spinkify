@@ -44,23 +44,11 @@ export const colors = {
 } as const;
 
 export const fonts = {
-  sans: Platform.select({ web: "Nunito, system-ui, sans-serif", default: "Nunito_400Regular" }),
-  sansMedium: Platform.select({
-    web: "Nunito, system-ui, sans-serif",
-    default: "Nunito_600SemiBold",
-  }),
-  sansSemiBold: Platform.select({
-    web: "Nunito, system-ui, sans-serif",
-    default: "Nunito_600SemiBold",
-  }),
-  sansBold: Platform.select({
-    web: "Nunito, system-ui, sans-serif",
-    default: "Nunito_700Bold",
-  }),
-  sansExtraBold: Platform.select({
-    web: "Nunito, system-ui, sans-serif",
-    default: "Nunito_800ExtraBold",
-  }),
+  sans: "Nunito_400Regular",
+  sansMedium: "Nunito_600SemiBold",
+  sansSemiBold: "Nunito_600SemiBold",
+  sansBold: "Nunito_700Bold",
+  sansExtraBold: "Nunito_800ExtraBold",
 } as const;
 
 export const type = {

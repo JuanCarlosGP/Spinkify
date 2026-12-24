@@ -85,7 +85,8 @@ export default function PlayerScreen() {
 
   const fav = isFavorite(currentTrack.id);
   const lyricsText = getLyrics(currentTrack);
-  const previewLine = lyricsText.split("\n")[0] ?? "Toca para ver la letra...";
+  const rawFirstLine = (lyricsText.split("\n")[0] ?? "Toca para ver la letra").replace(/[,.;:\s]+$/, "");
+  const previewLine = `${rawFirstLine}...`;
   const coverTitleOverlay =
     currentTrack.albumName === "Melodía del Lago" ? "Melodía\ndel Lago" : undefined;
 
@@ -133,7 +134,9 @@ export default function PlayerScreen() {
 
         <View style={styles.headerCenter}>
           <Text style={styles.headerTitle}>Reproduciendo</Text>
-          <MusicNotesMiniIcon size={18} />
+          <View style={styles.headerNotes}>
+            <MusicNotesMiniIcon size={20} />
+          </View>
         </View>
 
         <Pressable
@@ -444,11 +447,15 @@ const styles = StyleSheet.create({
   headerCenter: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 4,
+  },
+  headerNotes: {
+    marginTop: -6,
   },
   headerTitle: {
-    fontFamily: fonts.sansBold,
-    fontSize: 18,
+    fontFamily: fonts.sansExtraBold,
+    fontSize: 20,
+    lineHeight: 25,
     color: colors.ink,
   },
   coverStage: {
