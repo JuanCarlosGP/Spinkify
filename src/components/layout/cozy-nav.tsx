@@ -107,31 +107,31 @@ export function CozyNav() {
         label="Inicio"
         active={homeActive}
         onPress={() => router.replace("/")}
-        icon={<HomeHouseIcon size={25} />}
+        icon={<HomeHouseIcon size={31} />}
       />
       <NavTab
         label="Buscar"
         active={searchActive}
         onPress={() => router.replace("/search")}
-        icon={<SearchLeafIcon size={25} />}
+        icon={<SearchLeafIcon size={31} />}
       />
       <NavTab
         label="Reproductor"
         active={playerActive}
         onPress={() => router.replace("/player")}
-        icon={<HeadphonesNoteIcon size={25} />}
+        icon={<HeadphonesNoteIcon size={31} />}
       />
       <NavTab
         label="Favoritos"
         active={favoritesActive}
         onPress={() => router.replace("/favorites")}
-        icon={<HeartFlowerIcon size={25} />}
+        icon={<HeartFlowerIcon size={31} />}
       />
       <NavTab
         label="Mi Música"
         active={libraryActive}
         onPress={() => router.replace("/library")}
-        icon={<BearCassetteIcon size={25} />}
+        icon={<BearCassetteIcon size={31} />}
       />
     </View>
   );
@@ -164,19 +164,19 @@ const styles = StyleSheet.create({
   },
   tabInner: {
     alignItems: "center",
-    gap: 3,
+    gap: 2,
   },
   iconBox: {
     position: "relative",
-    width: 30,
-    height: 28,
+    width: 36,
+    height: 32,
     alignItems: "center",
     justifyContent: "center",
   },
   activeDot: {
     position: "absolute",
     top: -1,
-    right: -4,
+    right: -2,
     width: 9,
     height: 9,
     borderRadius: 999,
@@ -185,8 +185,8 @@ const styles = StyleSheet.create({
     borderColor: colors.card,
   },
   labelPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 2.5,
+    paddingHorizontal: 8,
+    paddingVertical: 1.5,
     borderRadius: 999,
   },
   labelPillActive: {
@@ -194,8 +194,8 @@ const styles = StyleSheet.create({
   },
   labelText: {
     fontFamily: fonts.sansSemiBold,
-    fontSize: 11,
-    lineHeight: 14,
+    fontSize: 9.5,
+    lineHeight: 12,
     color: colors.taupe,
   },
   labelTextActive: {
