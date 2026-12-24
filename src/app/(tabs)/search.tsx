@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { SlidersHorizontal, Search, X } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
 import { SearchLeafIcon } from "@/components/icons/kawaii-icons";
@@ -26,12 +26,22 @@ const SCOPES: { key: Scope; label: string }[] = [
 
 export default function SearchScreen() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ focus?: string }>();
   const { tracks, playlists, isFavorite, toggleFavorite } = useLibrary();
   const { currentTrack, playing, playTrack, togglePlay } = usePlayer();
   const [query, setQuery] = useState("");
   const [scope, setScope] = useState<Scope>("all");
   const [foldersOpen, setFoldersOpen] = useState(false);
   const [actionTrack, setActionTrack] = useState<Track | null>(null);
+  const inputRef = useRef<TextInput>(null);
+
+  useEffect(() => {
+    if (!params.focus) return;
+    const timer = setTimeout(() => {
+      inputRef.current?.focus();
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [params.focus]);
 
   const q = query.trim().toLowerCase();
 
@@ -81,6 +91,7 @@ export default function SearchScreen() {
       <View style={[styles.searchBox, shadows.soft]}>
         <Search color={colors.taupe} size={18} strokeWidth={1.85} />
         <TextInput
+          ref={inputRef}
           value={query}
           onChangeText={setQuery}
           placeholder="Canciones o playlists..."

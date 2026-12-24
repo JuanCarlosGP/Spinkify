@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ChevronLeft, Pencil, Play, Shuffle } from "lucide-react-native";
+import { ChevronLeft, Pencil, Play, Plus, Shuffle } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
+import { PlaylistAddTracksSheet } from "@/components/music/playlist-add-tracks-sheet";
 import { PlaylistEditSheet } from "@/components/music/playlist-edit-sheet";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
@@ -20,6 +21,7 @@ export default function CollectionDetailScreen() {
   const { currentTrack, playing, playTracks, playTrack, togglePlay } = usePlayer();
   const [actionTrack, setActionTrack] = useState<Track | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [addTracksOpen, setAddTracksOpen] = useState(false);
 
   const id = String(params.id ?? "");
   const kind = String(params.kind ?? "album");
@@ -84,17 +86,30 @@ export default function CollectionDetailScreen() {
           {kind === "playlist" ? "Playlist" : kind === "artist" ? "Artista" : "Álbum"}
         </Text>
         {currentPlaylist?.id.startsWith("pl:") ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Editar playlist"
-            onPress={() => {
-              triggerUiHaptic();
-              setEditOpen(true);
-            }}
-            style={[styles.backBtn, shadows.soft]}
-          >
-            <Pencil color={colors.ink} size={18} strokeWidth={2} />
-          </Pressable>
+          <View style={styles.topActions}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Añadir canciones a la playlist"
+              onPress={() => {
+                triggerUiHaptic();
+                setAddTracksOpen(true);
+              }}
+              style={[styles.backBtn, shadows.soft]}
+            >
+              <Plus color={colors.ink} size={20} strokeWidth={2.1} />
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Editar playlist"
+              onPress={() => {
+                triggerUiHaptic();
+                setEditOpen(true);
+              }}
+              style={[styles.backBtn, shadows.soft]}
+            >
+              <Pencil color={colors.ink} size={18} strokeWidth={2} />
+            </Pressable>
+          </View>
         ) : (
           <View style={styles.spacer} />
         )}
@@ -174,6 +189,11 @@ export default function CollectionDetailScreen() {
         playlistId={currentPlaylist?.id}
         onClose={() => setActionTrack(null)}
       />
+      <PlaylistAddTracksSheet
+        open={addTracksOpen}
+        playlist={currentPlaylist}
+        onOpenChange={setAddTracksOpen}
+      />
       <PlaylistEditSheet
         open={editOpen}
         playlist={currentPlaylist}
@@ -205,6 +225,11 @@ const styles = StyleSheet.create({
   },
   spacer: {
     width: 40,
+  },
+  topActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
   },
   heroBox: {
     alignItems: "center",

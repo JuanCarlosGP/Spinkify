@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { ChevronRight, Mic, Play, RefreshCw, Search, SlidersHorizontal } from "lucide-react-native";
+import { ChevronRight, Play, RefreshCw, Search } from "lucide-react-native";
 import { CozyArtwork, CozyCover } from "@/components/art/cozy-art";
 import {
   BearAvatarIcon,
@@ -108,10 +108,10 @@ export default function HomeScreen() {
       <View style={[styles.searchBar, shadows.soft]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Buscar canciones, playlists, artistas"
+          accessibilityLabel="Buscar canciones o playlists"
           onPress={() => {
             triggerUiHaptic();
-            router.push("/search");
+            router.push({ pathname: "/search", params: { focus: String(Date.now()) } });
           }}
           style={({ pressed }) => [
             styles.searchTap,
@@ -124,30 +124,6 @@ export default function HomeScreen() {
             Buscar canciones o playlists...
           </Text>
         </Pressable>
-        <View style={styles.searchRight}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Búsqueda rápida"
-            hitSlop={6}
-            onPress={() => {
-              triggerUiHaptic();
-              router.push("/search");
-            }}
-          >
-            <Mic color={colors.taupe} size={17} strokeWidth={1.8} />
-          </Pressable>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Carpetas locales"
-            hitSlop={8}
-            onPress={() => {
-              triggerUiHaptic();
-              setFoldersOpen(true);
-            }}
-          >
-            <SlidersHorizontal color={colors.taupe} size={17} strokeWidth={1.8} />
-          </Pressable>
-        </View>
       </View>
 
       {/* Para ti hoy */}
@@ -377,11 +353,6 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sans,
     fontSize: 14,
     color: colors.taupe,
-  },
-  searchRight: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
   },
   section: {
     gap: 11,
