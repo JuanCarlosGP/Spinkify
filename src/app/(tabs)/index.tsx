@@ -27,7 +27,8 @@ export default function HomeScreen() {
   const [notifRead, setNotifRead] = useState(false);
   const [actionTrack, setActionTrack] = useState<Track | null>(null);
 
-  const morningMix = tracks.slice(0, 24);
+  const morningMix =
+    recentTracks.length > 0 ? recentTracks.slice(0, 24) : tracks.slice(0, 24);
   const recentsList = recentTracks.length > 0 ? recentTracks.slice(0, 5) : tracks.slice(0, 5);
 
   return (
@@ -121,7 +122,7 @@ export default function HomeScreen() {
           <View style={styles.heroLeft}>
             <Text style={styles.heroTitle}>Mix de la Mañana</Text>
             <Text style={styles.heroSub}>
-              Música suave para empezar el día · {morningMix.length} canciones
+              Vuelve a escuchar tus últimas canciones
             </Text>
             <Pressable
               accessibilityRole="button"
