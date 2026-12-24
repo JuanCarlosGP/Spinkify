@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -70,6 +71,8 @@ const LibraryContext = createContext<LibraryContextValue | null>(null);
 
 export function LibraryProvider({ children }: { children: ReactNode }) {
   const [persisted, setPersisted] = useState<PersistedLibrary>(DEFAULT_PERSISTED);
+  const persistedRef = useRef<PersistedLibrary>(DEFAULT_PERSISTED);
+  persistedRef.current = persisted;
   const [localTracks, setLocalTracks] = useState<Track[]>([]);
   const [localAlbums, setLocalAlbums] = useState<Album[]>([]);
   const [localArtists, setLocalArtists] = useState<Artist[]>([]);
@@ -153,11 +156,12 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     try {
       const picked = await pickMusicFolder();
       if (!picked) return { added: false, trackCount: 0 };
-      const exists = persisted.folders.some((f) => f.uri === picked.uri);
+      const currentFolders = persistedRef.current.folders;
+      const exists = currentFolders.some((f) => f.uri === picked.uri);
       const nextFolders = exists
-        ? persisted.folders
+        ? currentFolders
         : [
-            ...persisted.folders,
+            ...currentFolders,
             { uri: picked.uri, name: picked.name, addedAt: Date.now(), trackCount: 0 },
           ];
       const counts = await runScan(nextFolders);
@@ -174,24 +178,24 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         error: error instanceof Error ? error.message : "No se pudo añadir la carpeta.",
       };
     }
-  }, [persisted.folders, runScan, updatePersisted]);
+  }, [runScan, updatePersisted]);
 
   const removeFolder = useCallback(
     async (uri: string) => {
-      const nextFolders = persisted.folders.filter((f) => f.uri !== uri);
+      const nextFolders = persistedRef.current.folders.filter((f) => f.uri !== uri);
       updatePersisted((prev) => ({ ...prev, folders: nextFolders }));
       await runScan(nextFolders);
     },
-    [persisted.folders, runScan, updatePersisted],
+    [runScan, updatePersisted],
   );
 
   const rescanFolders = useCallback(async () => {
-    const counts = await runScan(persisted.folders);
+    const counts = await runScan(persistedRef.current.folders);
     updatePersisted((prev) => ({
       ...prev,
       folders: prev.folders.map((f) => ({ ...f, trackCount: counts[f.uri] ?? f.trackCount })),
     }));
-  }, [persisted.folders, runScan, updatePersisted]);
+  }, [runScan, updatePersisted]);
 
   const toggleFavorite = useCallback(
     (trackId: string) => {

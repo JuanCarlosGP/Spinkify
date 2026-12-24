@@ -56,7 +56,7 @@ export default function CollectionDetailScreen() {
       subtitle: album?.artistName ?? "Colección local",
       coverUri: album?.coverUri,
       artKind: (album?.artKind ?? "lake") as CozyArtKind,
-      items: items.length > 0 ? items : tracks.slice(0, 3),
+      items: items.length > 0 ? items : id.startsWith("demo-album:") ? tracks.slice(0, 3) : [],
     };
   }, [albums, id, kind, playlists, tracks]);
 

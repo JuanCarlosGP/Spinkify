@@ -43,6 +43,7 @@ export function BearSeekBar({
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (event) => {
           triggerSelectionUiHaptic();
           setScrubbingRatio(ratioFromX(event.nativeEvent.locationX));

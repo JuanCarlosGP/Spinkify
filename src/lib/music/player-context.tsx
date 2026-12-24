@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { Platform } from "react-native";
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from "expo-audio";
 import { DEMO_TRACKS, resolveDemoAudioUri } from "@/lib/music/demo-catalog";
 import { useLibrary } from "@/lib/music/library-context";
@@ -50,8 +51,28 @@ function validLockScreenArt(uri?: string | null): string | undefined {
   return undefined;
 }
 
+function safeFinite(value: number | undefined | null, fallback = 0): number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
+let audioModePromise: Promise<void> | null = null;
+function ensureAudioMode(): Promise<void> {
+  if (!audioModePromise) {
+    audioModePromise = setAudioModeAsync({
+      playsInSilentMode: true,
+      shouldPlayInBackground: true,
+      interruptionMode: "doNotMix",
+      interruptionModeAndroid: "doNotMix",
+    }).catch((err) => {
+      audioModePromise = null;
+      throw err;
+    });
+  }
+  return audioModePromise;
+}
+
 export function PlayerProvider({ children }: { children: ReactNode }) {
-  const { tracks, recordRecent } = useLibrary();
+  const { ready: libraryReady, tracks, recordRecent } = useLibrary();
   const [queue, setQueue] = useState<Track[]>(() => DEMO_TRACKS);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -62,74 +83,169 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [repeat, setRepeat] = useState<RepeatMode>("off");
 
   const playerRef = useRef<AudioPlayer | null>(null);
+  const livePlayersRef = useRef<Set<AudioPlayer>>(new Set());
   const cleanupRef = useRef<(() => void) | null>(null);
-  const loadGenRef = useRef(0);
-  const stateRef = useRef({ queue, currentIndex, shuffle, repeat });
-  stateRef.current = { queue, currentIndex, shuffle, repeat };
+  const switchReqRef = useRef(0);
+  const opQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const userActivatedRef = useRef(false);
+  const historyRef = useRef<number[]>([]);
+
+  const stateRef = useRef({
+    queue,
+    currentIndex,
+    playing,
+    currentTime,
+    duration,
+    shuffle,
+    repeat,
+  });
+  stateRef.current = {
+    queue,
+    currentIndex,
+    playing,
+    currentTime,
+    duration,
+    shuffle,
+    repeat,
+  };
 
   const currentTrack = queue[currentIndex] ?? null;
 
-  useEffect(() => {
-    if (tracks.length > 0 && queue.length === 0) {
-      setQueue(tracks);
-      setCurrentIndex(0);
-      setDuration(tracks[0].durationSec || 180);
-    }
-  }, [queue.length, tracks]);
+  const enqueueOp = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
+    const nextOp = opQueueRef.current.then(task, task);
+    opQueueRef.current = nextOp.then(
+      () => undefined,
+      () => undefined,
+    );
+    return nextOp;
+  }, []);
 
-  const disposePlayer = useCallback(() => {
+  const disposeAllPlayers = useCallback(() => {
     cleanupRef.current?.();
     cleanupRef.current = null;
-    if (playerRef.current) {
+    playerRef.current = null;
+
+    for (const p of livePlayersRef.current) {
       try {
-        playerRef.current.clearLockScreenControls();
+        p.pause();
+      } catch {
+        // Ignore if already stopped
+      }
+      try {
+        p.clearLockScreenControls();
       } catch {
         // Ignore if not active
       }
       try {
-        playerRef.current.remove();
+        p.remove();
       } catch {
-        // Ignore
+        // Ignore if already removed
       }
-      playerRef.current = null;
     }
+    livePlayersRef.current.clear();
   }, []);
 
   useEffect(() => {
-    return () => disposePlayer();
-  }, [disposePlayer]);
+    return () => {
+      switchReqRef.current += 1;
+      disposeAllPlayers();
+    };
+  }, [disposeAllPlayers]);
 
-  const loadAndPlay = useCallback(
-    async (track: Track, autoPlay: boolean) => {
-      const gen = ++loadGenRef.current;
+  // Sync default queue with library once loaded if the user hasn't started playback yet.
+  useEffect(() => {
+    if (!libraryReady || userActivatedRef.current || playerRef.current) return;
+    if (tracks.length === 0) {
+      stateRef.current.queue = [];
+      stateRef.current.currentIndex = 0;
+      setQueue([]);
+      setCurrentIndex(0);
+      setCurrentTime(0);
+      setDuration(0);
+      return;
+    }
+    const first = tracks[0];
+    stateRef.current.queue = tracks;
+    stateRef.current.currentIndex = 0;
+    setQueue(tracks);
+    setCurrentIndex(0);
+    setCurrentTime(0);
+    setDuration(first.durationSec || 0);
+  }, [libraryReady, tracks]);
+
+  const applyLockScreen = useCallback((player: AudioPlayer, track: Track) => {
+    try {
+      player.setActiveForLockScreen(
+        true,
+        {
+          title: track.title,
+          artist: track.artistName,
+          albumTitle: track.albumName,
+          artworkUrl: validLockScreenArt(track.coverUri),
+        },
+        {
+          showSeekForward: false,
+          showSeekBackward: false,
+          showNextTrack: true,
+          showPreviousTrack: true,
+        } as Record<string, boolean>,
+      );
+    } catch {
+      // Lock screen controls optional in Expo Go / web
+    }
+  }, []);
+
+  const handleEndedRef = useRef<() => Promise<void>>(async () => {});
+  const nextRef = useRef<() => Promise<void>>(async () => {});
+  const prevRef = useRef<() => Promise<void>>(async () => {});
+
+  const performLoadAndPlay = useCallback(
+    async (track: Track, autoPlay: boolean, reqId: number) => {
+      if (reqId !== switchReqRef.current) return;
+
+      disposeAllPlayers();
       setLoading(true);
-      disposePlayer();
       setCurrentTime(0);
       setDuration(track.durationSec || 0);
 
+      let createdPlayer: AudioPlayer | null = null;
       try {
-        await setAudioModeAsync({
-          playsInSilentMode: true,
-          shouldPlayInBackground: true,
-          interruptionMode: "doNotMix",
-          interruptionModeAndroid: "doNotMix",
-        });
+        await ensureAudioMode();
+        if (reqId !== switchReqRef.current) return;
 
         const uri = track.isDemo ? await resolveDemoAudioUri(track.id) : track.uri;
-        if (gen !== loadGenRef.current) return;
+        if (reqId !== switchReqRef.current) return;
+
+        // Ensure nothing started while awaiting URI/audio mode.
+        disposeAllPlayers();
 
         const player = createAudioPlayer(uri, { updateInterval: 250 });
+        createdPlayer = player;
+        livePlayersRef.current.add(player);
         playerRef.current = player;
 
+        let endedOnce = false;
+        let sawPlayback = false;
+
         const sub = player.addListener("playbackStatusUpdate", (status) => {
-          if (gen !== loadGenRef.current) return;
-          setCurrentTime(status.currentTime ?? 0);
-          if (status.duration && status.duration > 0) {
-            setDuration(status.duration);
-          }
-          setPlaying(Boolean(status.playing));
-          if (status.didJustFinish) {
-            void handleEnded();
+          if (reqId !== switchReqRef.current || playerRef.current !== player) return;
+
+          const pos = safeFinite(status.currentTime, 0);
+          const dur = safeFinite(status.duration, 0);
+          const isNowPlaying = Boolean(status.playing);
+          if (isNowPlaying) sawPlayback = true;
+
+          setCurrentTime(pos);
+          if (dur > 0) setDuration(dur);
+          setPlaying(isNowPlaying);
+
+          const reachedEnd =
+            Boolean(status.didJustFinish) ||
+            (sawPlayback && !isNowPlaying && dur > 0.5 && pos >= dur - 0.35);
+
+          if (reachedEnd && !endedOnce) {
+            endedOnce = true;
+            void handleEndedRef.current();
           }
         });
 
@@ -141,6 +257,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             ) => { remove: () => void };
           }
         ).addListener("lockScreenSkip", (payload) => {
+          if (playerRef.current !== player) return;
           if (payload.direction === "previous") {
             void prevRef.current();
           } else {
@@ -153,102 +270,228 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           skipSub.remove();
         };
 
-        if (autoPlay) {
-          player.play();
-          recordRecent(track.id);
-          try {
-            player.setActiveForLockScreen(
-              true,
-              {
-                title: track.title,
-                artist: track.artistName,
-                albumTitle: track.albumName,
-                artworkUrl: validLockScreenArt(track.coverUri),
-              },
-              {
-                showSeekForward: false,
-                showSeekBackward: false,
-                showNextTrack: true,
-                showPreviousTrack: true,
-              } as Record<string, boolean>,
-            );
-          } catch {
-            // Lock screen optional in Expo Go / web
+        // On native Android, wait briefly until ExoPlayer finishes preparing so rapid
+        // track changes can abort cleanly before calling play().
+        if (Platform.OS !== "web") {
+          const deadline = Date.now() + 10_000;
+          while (!player.isLoaded) {
+            if (reqId !== switchReqRef.current || playerRef.current !== player) {
+              disposeAllPlayers();
+              return;
+            }
+            if (player.currentStatus?.playbackState === "error" || Date.now() > deadline) {
+              throw new Error("No se pudo cargar el audio.");
+            }
+            await new Promise((resolve) => setTimeout(resolve, 40));
           }
         }
+
+        if (reqId !== switchReqRef.current || playerRef.current !== player) {
+          disposeAllPlayers();
+          return;
+        }
+
+        const loadedDur = safeFinite(player.duration, 0);
+        if (loadedDur > 0) setDuration(loadedDur);
+
+        if (autoPlay) {
+          player.play();
+          setPlaying(true);
+          recordRecent(track.id);
+          applyLockScreen(player, track);
+        } else {
+          setPlaying(false);
+        }
       } catch {
-        setPlaying(false);
+        if (createdPlayer && livePlayersRef.current.has(createdPlayer)) {
+          disposeAllPlayers();
+        }
+        if (reqId === switchReqRef.current) {
+          setPlaying(false);
+        }
       } finally {
-        if (gen === loadGenRef.current) setLoading(false);
+        if (reqId === switchReqRef.current) {
+          setLoading(false);
+        }
       }
     },
-    [disposePlayer, recordRecent],
+    [applyLockScreen, disposeAllPlayers, recordRecent],
+  );
+
+  const scheduleTrackSwitch = useCallback(
+    (nextQueue: Track[], nextIndex: number, autoPlay: boolean) => {
+      userActivatedRef.current = true;
+      const clamped = Math.max(0, Math.min(nextIndex, nextQueue.length - 1));
+      const target = nextQueue[clamped];
+      if (!target) return Promise.resolve();
+
+      const reqId = ++switchReqRef.current;
+
+      // Immediately reflect intended track in state so rapid taps show the latest selection.
+      stateRef.current.queue = nextQueue;
+      stateRef.current.currentIndex = clamped;
+      stateRef.current.playing = autoPlay;
+      stateRef.current.currentTime = 0;
+      stateRef.current.duration = target.durationSec || 0;
+
+      setQueue(nextQueue);
+      setCurrentIndex(clamped);
+      setCurrentTime(0);
+      setDuration(target.durationSec || 0);
+      setPlaying(autoPlay);
+      setLoading(true);
+
+      // Pause any currently audible player immediately rather than waiting for the queue.
+      if (playerRef.current) {
+        try {
+          playerRef.current.pause();
+        } catch {
+          // Ignore
+        }
+      }
+
+      return enqueueOp(() => performLoadAndPlay(target, autoPlay, reqId));
+    },
+    [enqueueOp, performLoadAndPlay],
+  );
+
+  const pickNextIndex = useCallback(
+    (q: Track[], idx: number, shuf: boolean, rep: RepeatMode, fromEnd: boolean): number | null => {
+      if (q.length === 0) return null;
+      if (fromEnd && rep === "one") return idx;
+      if (shuf && q.length > 1) {
+        const recentWindow = new Set(historyRef.current.slice(-Math.min(q.length - 1, 6)));
+        recentWindow.add(idx);
+        const candidates = q
+          .map((_, i) => i)
+          .filter((i) => !recentWindow.has(i));
+        if (candidates.length > 0) {
+          return candidates[Math.floor(Math.random() * candidates.length)];
+        }
+        let rand = idx;
+        while (rand === idx) {
+          rand = Math.floor(Math.random() * q.length);
+        }
+        return rand;
+      }
+      const nextIdx = idx + 1;
+      if (nextIdx >= q.length) {
+        return rep === "all" ? 0 : null;
+      }
+      return nextIdx;
+    },
+    [],
   );
 
   const next = useCallback(async () => {
     const { queue: q, currentIndex: idx, shuffle: shuf, repeat: rep } = stateRef.current;
     if (q.length === 0) return;
 
-    let nextIdx = idx + 1;
-    if (shuf && q.length > 1) {
-      let rand = idx;
-      while (rand === idx) {
-        rand = Math.floor(Math.random() * q.length);
-      }
-      nextIdx = rand;
-    } else if (nextIdx >= q.length) {
-      if (rep === "all") nextIdx = 0;
-      else {
-        setPlaying(false);
+    const nextIdx = pickNextIndex(q, idx, shuf, rep, false);
+      if (nextIdx == null) {
+        await enqueueOp(async () => {
+          disposeAllPlayers();
+          stateRef.current.playing = false;
+          stateRef.current.currentTime = 0;
+          setPlaying(false);
+          setCurrentTime(0);
+        });
         return;
       }
-    }
 
-    setCurrentIndex(nextIdx);
-    await loadAndPlay(q[nextIdx], true);
-  }, [loadAndPlay]);
+    historyRef.current.push(idx);
+    if (historyRef.current.length > 40) {
+      historyRef.current = historyRef.current.slice(-40);
+    }
+    await scheduleTrackSwitch(q, nextIdx, true);
+  }, [enqueueOp, pickNextIndex, scheduleTrackSwitch]);
 
   const prev = useCallback(async () => {
-    const { queue: q, currentIndex: idx } = stateRef.current;
+    const { queue: q, currentIndex: idx, shuffle: shuf, repeat: rep } = stateRef.current;
     if (q.length === 0) return;
-    if (playerRef.current && currentTime > 3) {
-      playerRef.current.seekTo(0);
-      setCurrentTime(0);
+
+    const livePos = safeFinite(playerRef.current?.currentTime, stateRef.current.currentTime);
+    if (playerRef.current && livePos > 3) {
+      await enqueueOp(async () => {
+        if (!playerRef.current) return;
+        await playerRef.current.seekTo(0);
+        setCurrentTime(0);
+      });
       return;
     }
-    const prevIdx = idx > 0 ? idx - 1 : q.length - 1;
-    setCurrentIndex(prevIdx);
-    await loadAndPlay(q[prevIdx], true);
-  }, [currentTime, loadAndPlay]);
 
-  const nextRef = useRef(next);
-  const prevRef = useRef(prev);
-  nextRef.current = next;
-  prevRef.current = prev;
+    let prevIdx: number;
+    if (shuf && historyRef.current.length > 0) {
+      const popped = historyRef.current.pop()!;
+      prevIdx = popped >= 0 && popped < q.length ? popped : idx > 0 ? idx - 1 : 0;
+    } else if (idx > 0) {
+      prevIdx = idx - 1;
+    } else if (rep === "all" || q.length > 1) {
+      prevIdx = q.length - 1;
+    } else {
+      prevIdx = 0;
+    }
+
+    await scheduleTrackSwitch(q, prevIdx, true);
+  }, [enqueueOp, scheduleTrackSwitch]);
 
   const handleEnded = useCallback(async () => {
-    const { queue: q, currentIndex: idx, repeat: rep } = stateRef.current;
+    const { queue: q, currentIndex: idx, shuffle: shuf, repeat: rep } = stateRef.current;
+    if (q.length === 0) return;
+
     if (rep === "one" && q[idx]) {
-      if (playerRef.current) {
-        playerRef.current.seekTo(0);
-        playerRef.current.play();
-      } else {
-        await loadAndPlay(q[idx], true);
+      const activePlayer = playerRef.current;
+      const reqId = switchReqRef.current;
+      if (activePlayer) {
+        await enqueueOp(async () => {
+          if (reqId !== switchReqRef.current || playerRef.current !== activePlayer) return;
+          try {
+            await activePlayer.seekTo(0);
+            activePlayer.play();
+            setCurrentTime(0);
+            setPlaying(true);
+            return;
+          } catch {
+            // Fall back to reloading
+          }
+          await performLoadAndPlay(q[idx], true, reqId);
+        });
+        return;
       }
+      await scheduleTrackSwitch(q, idx, true);
       return;
     }
-    await nextRef.current();
-  }, [loadAndPlay]);
+
+    const nextIdx = pickNextIndex(q, idx, shuf, rep, true);
+    if (nextIdx == null) {
+      await enqueueOp(async () => {
+        disposeAllPlayers();
+        stateRef.current.playing = false;
+        stateRef.current.currentTime = 0;
+        setPlaying(false);
+        setCurrentTime(0);
+      });
+      return;
+    }
+
+    historyRef.current.push(idx);
+    if (historyRef.current.length > 40) {
+      historyRef.current = historyRef.current.slice(-40);
+    }
+    await scheduleTrackSwitch(q, nextIdx, true);
+  }, [enqueueOp, performLoadAndPlay, pickNextIndex, scheduleTrackSwitch]);
+
+  nextRef.current = next;
+  prevRef.current = prev;
+  handleEndedRef.current = handleEnded;
 
   const playTracks = useCallback(
     async (list: Track[], startIndex = 0) => {
       if (list.length === 0) return;
-      const clamped = Math.max(0, Math.min(startIndex, list.length - 1));
-      setQueue(list);
-      setCurrentIndex(clamped);
-      await loadAndPlay(list[clamped], true);
+      historyRef.current = [];
+      await scheduleTrackSwitch(list, startIndex, true);
     },
-    [loadAndPlay],
+    [scheduleTrackSwitch],
   );
 
   const playTrack = useCallback(
@@ -265,28 +508,51 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const togglePlay = useCallback(() => {
-    const track = stateRef.current.queue[stateRef.current.currentIndex];
-    if (!track) return;
-    if (!playerRef.current) {
-      void loadAndPlay(track, true);
-      return;
-    }
-    if (playing) {
-      playerRef.current.pause();
-      setPlaying(false);
-    } else {
-      playerRef.current.play();
-      setPlaying(true);
-    }
-  }, [loadAndPlay, playing]);
+    void enqueueOp(async () => {
+      const { queue: q, currentIndex: idx, playing: wasPlaying } = stateRef.current;
+      const track = q[idx];
+      if (!track) return;
 
-  const seekTo = useCallback((seconds: number) => {
-    const clamped = Math.max(0, seconds);
-    setCurrentTime(clamped);
-    if (playerRef.current) {
-      playerRef.current.seekTo(clamped);
-    }
-  }, []);
+      const p = playerRef.current;
+      if (!p) {
+        userActivatedRef.current = true;
+        const reqId = ++switchReqRef.current;
+        await performLoadAndPlay(track, true, reqId);
+        return;
+      }
+
+      const isCurrentlyPlaying = Boolean(p.playing || wasPlaying);
+      if (isCurrentlyPlaying) {
+        p.pause();
+        stateRef.current.playing = false;
+        setPlaying(false);
+      } else {
+        p.play();
+        stateRef.current.playing = true;
+        setPlaying(true);
+        applyLockScreen(p, track);
+      }
+    });
+  }, [applyLockScreen, enqueueOp, performLoadAndPlay]);
+
+  const seekTo = useCallback(
+    (seconds: number) => {
+      const maxDur = safeFinite(playerRef.current?.duration, stateRef.current.duration);
+      const clamped = maxDur > 0 ? Math.min(maxDur, Math.max(0, seconds)) : Math.max(0, seconds);
+      stateRef.current.currentTime = clamped;
+      setCurrentTime(clamped);
+
+      void enqueueOp(async () => {
+        if (!playerRef.current) return;
+        try {
+          await playerRef.current.seekTo(clamped);
+        } catch {
+          // Ignore seek errors on unready stream
+        }
+      });
+    },
+    [enqueueOp],
+  );
 
   const toggleShuffle = useCallback(() => setShuffle((prev) => !prev), []);
 
@@ -296,17 +562,33 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const addToQueue = useCallback((track: Track) => {
-    setQueue((prev) => [...prev, track]);
-  }, []);
-
-  const removeFromQueue = useCallback((index: number) => {
     setQueue((prev) => {
-      if (index < 0 || index >= prev.length || prev.length <= 1) return prev;
-      const nextQueue = prev.filter((_, i) => i !== index);
-      setCurrentIndex((curr) => (index < curr ? curr - 1 : Math.min(curr, nextQueue.length - 1)));
+      const nextQueue = [...prev, track];
+      stateRef.current.queue = nextQueue;
       return nextQueue;
     });
   }, []);
+
+  const removeFromQueue = useCallback(
+    (index: number) => {
+      const { queue: prevQueue, currentIndex: curr, playing: wasPlaying } = stateRef.current;
+      if (index < 0 || index >= prevQueue.length || prevQueue.length <= 1) return;
+
+      const nextQueue = prevQueue.filter((_, i) => i !== index);
+      const nextIdx = index < curr ? curr - 1 : Math.min(curr, nextQueue.length - 1);
+      historyRef.current = [];
+
+      if (index === curr) {
+        void scheduleTrackSwitch(nextQueue, nextIdx, wasPlaying);
+      } else {
+        stateRef.current.queue = nextQueue;
+        stateRef.current.currentIndex = nextIdx;
+        setQueue(nextQueue);
+        setCurrentIndex(nextIdx);
+      }
+    },
+    [scheduleTrackSwitch],
+  );
 
   const value = useMemo<PlayerContextValue>(
     () => ({
