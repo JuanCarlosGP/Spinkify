@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
-import { Check, Trash2 } from "lucide-react-native";
+import { Image, Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
+import { Check, ImagePlus, Trash2, X } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
 import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
 import { webInteractiveStyle } from "@/lib/interactive";
+import {
+  persistAndroidCoverImage,
+  pickAndroidImageFolder,
+  pickWebCoverImage,
+  type PhoneImageEntry,
+} from "@/lib/music/cover-picker";
 import { useLibrary } from "@/lib/music/library-context";
 import type { CozyArtKind, Playlist } from "@/lib/music/types";
 import { colors, fonts, shadows, type } from "@/lib/theme";
@@ -41,6 +47,10 @@ export function PlaylistEditSheet({
   const [name, setName] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [artKind, setArtKind] = useState<CozyArtKind>("lake");
+  const [coverUri, setCoverUri] = useState<string | null>(null);
+  const [phoneImages, setPhoneImages] = useState<PhoneImageEntry[] | null>(null);
+  const [pickingImage, setPickingImage] = useState(false);
+  const [pickError, setPickError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const isEdit = Boolean(playlist);
@@ -48,16 +58,62 @@ export function PlaylistEditSheet({
   useEffect(() => {
     if (!open) return;
     setConfirmDelete(false);
+    setPhoneImages(null);
+    setPickError(null);
     if (playlist) {
       setName(playlist.name);
       setSubtitle(playlist.subtitle);
       setArtKind(playlist.artKind);
+      setCoverUri(playlist.coverUri ?? null);
     } else {
       setName("");
       setSubtitle("Mi playlist");
       setArtKind("lake");
+      setCoverUri(null);
     }
   }, [open, playlist]);
+
+  async function handlePickFromPhone() {
+    triggerUiHaptic();
+    setPickError(null);
+    setPickingImage(true);
+    try {
+      if (Platform.OS === "web") {
+        const uri = await pickWebCoverImage();
+        if (uri) {
+          setCoverUri(uri);
+        }
+      } else {
+        const entries = await pickAndroidImageFolder();
+        if (entries === null) return;
+        if (entries.length === 0) {
+          setPickError("No se encontraron imágenes (.jpg, .png, .webp) en esa carpeta.");
+          setPhoneImages(null);
+        } else {
+          setPhoneImages(entries);
+        }
+      }
+    } catch {
+      setPickError("No se pudo abrir la carpeta de imágenes.");
+    } finally {
+      setPickingImage(false);
+    }
+  }
+
+  async function handleSelectAndroidPhoto(entry: PhoneImageEntry) {
+    triggerUiHaptic();
+    setPickError(null);
+    setPickingImage(true);
+    try {
+      const savedUri = await persistAndroidCoverImage(entry.uri);
+      setCoverUri(savedUri);
+      setPhoneImages(null);
+    } catch {
+      setPickError("No se pudo guardar la imagen seleccionada.");
+    } finally {
+      setPickingImage(false);
+    }
+  }
 
   function handleSave() {
     triggerUiHaptic();
@@ -68,11 +124,12 @@ export function PlaylistEditSheet({
         name: cleanName,
         subtitle: cleanSub,
         artKind,
+        coverUri,
       });
       onOpenChange(false);
-      onSaved?.({ ...playlist, name: cleanName, subtitle: cleanSub, artKind });
+      onSaved?.({ ...playlist, name: cleanName, subtitle: cleanSub, artKind, coverUri });
     } else {
-      const created = createPlaylist(cleanName, cleanSub, artKind);
+      const created = createPlaylist(cleanName, cleanSub, artKind, coverUri);
       onOpenChange(false);
       onSaved?.(created);
     }
@@ -97,13 +154,13 @@ export function PlaylistEditSheet({
     <BottomSheet open={open} onOpenChange={onOpenChange} viewportRatio={0.86}>
       <SheetScrollView contentContainerStyle={styles.content}>
         <View style={styles.previewRow}>
-          <CozyCover artKind={artKind} size={64} radius={16} style={shadows.soft} />
+          <CozyCover coverUri={coverUri} artKind={artKind} size={64} radius={16} style={shadows.soft} />
           <View style={styles.previewMeta}>
             <Text style={type.sectionTitle}>
               {isEdit ? "Editar playlist" : "Nueva playlist"}
             </Text>
             <Text numberOfLines={1} style={type.meta}>
-              Elige nombre y carátula ilustrada
+              Elige nombre y carátula o foto del teléfono
             </Text>
           </View>
         </View>
@@ -132,15 +189,99 @@ export function PlaylistEditSheet({
 
         <View style={styles.field}>
           <Text style={type.label}>Carátula</Text>
+          <View style={styles.photoActionsRow}>
+            <Pressable
+              accessibilityRole="button"
+              disabled={pickingImage}
+              onPress={() => void handlePickFromPhone()}
+              style={({ pressed }) => [
+                styles.photoBtn,
+                coverUri ? styles.photoBtnActive : null,
+                webInteractiveStyle(),
+                { opacity: pressed || pickingImage ? 0.78 : 1 },
+              ]}
+            >
+              <ImagePlus color={colors.ink} size={16} strokeWidth={2} />
+              <Text style={styles.photoBtnText}>
+                {pickingImage
+                  ? "Cargando..."
+                  : coverUri
+                    ? "Cambiar foto del teléfono"
+                    : "Elegir foto del teléfono"}
+              </Text>
+            </Pressable>
+            {coverUri ? (
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  triggerUiHaptic();
+                  setCoverUri(null);
+                }}
+                style={({ pressed }) => [
+                  styles.clearPhotoBtn,
+                  webInteractiveStyle(),
+                  { opacity: pressed ? 0.78 : 1 },
+                ]}
+              >
+                <X color={colors.taupe} size={15} strokeWidth={2.2} />
+                <Text style={styles.clearPhotoText}>Quitar foto</Text>
+              </Pressable>
+            ) : null}
+          </View>
+
+          {pickError ? <Text style={styles.pickError}>{pickError}</Text> : null}
+
+          {phoneImages ? (
+            <View style={styles.phonePickerCard}>
+              <View style={styles.phonePickerHead}>
+                <Text style={styles.phonePickerTitle}>
+                  Elige una imagen ({phoneImages.length})
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setPhoneImages(null)}
+                  style={webInteractiveStyle()}
+                >
+                  <Text style={styles.phonePickerClose}>Cerrar</Text>
+                </Pressable>
+              </View>
+              <View style={styles.coversGrid}>
+                {phoneImages.map((entry) => (
+                  <Pressable
+                    key={entry.uri}
+                    accessibilityRole="button"
+                    onPress={() => void handleSelectAndroidPhoto(entry)}
+                    style={({ pressed }) => [
+                      styles.phoneThumbBtn,
+                      webInteractiveStyle(),
+                      { opacity: pressed ? 0.8 : 1 },
+                    ]}
+                  >
+                    <Image
+                      source={{ uri: entry.uri }}
+                      style={{
+                        width: coverTileSize,
+                        height: coverTileSize,
+                        borderRadius: 14,
+                      }}
+                      resizeMode="cover"
+                    />
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ) : null}
+
           <View style={styles.coversGrid}>
             {COVERS.map((kind) => {
-              const selected = artKind === kind;
+              const selected = !coverUri && artKind === kind;
               return (
                 <Pressable
                   key={kind}
                   accessibilityRole="button"
                   onPress={() => {
                     triggerUiHaptic();
+                    setCoverUri(null);
                     setArtKind(kind);
                   }}
                   style={[
@@ -227,6 +368,83 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     gap: 10,
     paddingVertical: 4,
+  },
+  photoActionsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 4,
+  },
+  photoBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 999,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+  },
+  photoBtnActive: {
+    backgroundColor: colors.sageSoft,
+    borderColor: colors.sageDeep,
+  },
+  photoBtnText: {
+    fontFamily: fonts.sansBold,
+    fontSize: 13,
+    color: colors.ink,
+  },
+  clearPhotoBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: colors.creamWarm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+  },
+  clearPhotoText: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 12.5,
+    color: colors.taupe,
+  },
+  pickError: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 12.5,
+    color: colors.danger,
+  },
+  phonePickerCard: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 16,
+    padding: 10,
+    gap: 8,
+  },
+  phonePickerHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  phonePickerTitle: {
+    fontFamily: fonts.sansBold,
+    fontSize: 13,
+    color: colors.ink,
+  },
+  phonePickerClose: {
+    fontFamily: fonts.sansBold,
+    fontSize: 12.5,
+    color: colors.taupe,
+  },
+  phoneThumbBtn: {
+    borderRadius: 15,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   coverOption: {
     padding: 3,

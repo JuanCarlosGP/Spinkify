@@ -67,10 +67,20 @@ type LibraryContextValue = {
   toggleFavorite: (trackId: string) => void;
   isFavorite: (trackId: string) => boolean;
   recordRecent: (trackId: string) => void;
-  createPlaylist: (name: string, subtitle?: string, artKind?: CozyArtKind) => Playlist;
+  createPlaylist: (
+    name: string,
+    subtitle?: string,
+    artKind?: CozyArtKind,
+    coverUri?: string | null,
+  ) => Playlist;
   updatePlaylist: (
     playlistId: string,
-    patch: { name?: string; subtitle?: string; artKind?: CozyArtKind },
+    patch: {
+      name?: string;
+      subtitle?: string;
+      artKind?: CozyArtKind;
+      coverUri?: string | null;
+    },
   ) => void;
   deletePlaylist: (playlistId: string) => void;
   addTrackToPlaylist: (playlistId: string, trackId: string) => void;
@@ -237,7 +247,12 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   );
 
   const createPlaylist = useCallback(
-    (name: string, subtitle = "Mi playlist", artKind?: CozyArtKind) => {
+    (
+      name: string,
+      subtitle = "Mi playlist",
+      artKind?: CozyArtKind,
+      coverUri?: string | null,
+    ) => {
       const cleanName = name.trim() || "Nueva playlist";
       const playlist: Playlist = {
         id: `pl:${Date.now()}`,
@@ -245,6 +260,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         subtitle: subtitle.trim() || "Local",
         trackIds: [],
         artKind: artKind ?? pickCozyArt(cleanName),
+        coverUri: coverUri ?? null,
         createdAt: Date.now(),
       };
       updatePersisted((prev) => ({
@@ -259,7 +275,12 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
   const updatePlaylist = useCallback(
     (
       playlistId: string,
-      patch: { name?: string; subtitle?: string; artKind?: CozyArtKind },
+      patch: {
+        name?: string;
+        subtitle?: string;
+        artKind?: CozyArtKind;
+        coverUri?: string | null;
+      },
     ) => {
       updatePersisted((prev) => ({
         ...prev,
@@ -272,6 +293,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
                   ? { subtitle: patch.subtitle.trim() || "Local" }
                   : null),
                 ...(patch.artKind !== undefined ? { artKind: patch.artKind } : null),
+                ...(patch.coverUri !== undefined ? { coverUri: patch.coverUri } : null),
               }
             : pl,
         ),
