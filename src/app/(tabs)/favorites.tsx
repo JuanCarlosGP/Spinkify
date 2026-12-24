@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Play, Shuffle } from "lucide-react-native";
-import { CozyCover } from "@/components/art/cozy-art";
-import { HeartFlowerIcon } from "@/components/icons/kawaii-icons";
+import { BunnyStickerIcon, HeartFlowerIcon } from "@/components/icons/kawaii-icons";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
 import { Screen } from "@/components/ui/screen";
@@ -77,7 +76,7 @@ export default function FavoritesScreen() {
 
       {favoriteTracks.length === 0 ? (
         <View style={[styles.emptyCard, shadows.soft]}>
-          <CozyCover artKind="cloud" size={88} radius={20} />
+          <BunnyStickerIcon size={96} />
           <Text style={type.sectionTitle}>Aún sin favoritos</Text>
           <Text style={[type.body, styles.emptyBody]}>
             Toca el corazón rosa pastel en el reproductor o en cualquier canción para guardarla aquí.

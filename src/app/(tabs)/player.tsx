@@ -213,7 +213,7 @@ export default function PlayerScreen() {
             { opacity: pressed ? 0.72 : 1 },
           ]}
         >
-          <ShuffleLeafIcon size={26} active={shuffle} />
+          <ShuffleLeafIcon size={46} active={shuffle} />
           {shuffle ? <View style={styles.ctrlDot} /> : null}
         </Pressable>
 
@@ -230,7 +230,7 @@ export default function PlayerScreen() {
             { opacity: pressed ? 0.72 : 1 },
           ]}
         >
-          <PrevTrackIcon size={28} />
+          <PrevTrackIcon size={46} />
         </Pressable>
 
         <Pressable
@@ -246,7 +246,7 @@ export default function PlayerScreen() {
             { transform: [{ scale: pressed ? 0.94 : 1 }] },
           ]}
         >
-          <BearPlayPauseIcon playing={playing} size={78} />
+          <BearPlayPauseIcon playing={playing} size={82} />
         </Pressable>
 
         <Pressable
@@ -262,7 +262,7 @@ export default function PlayerScreen() {
             { opacity: pressed ? 0.72 : 1 },
           ]}
         >
-          <NextTrackIcon size={28} />
+          <NextTrackIcon size={46} />
         </Pressable>
 
         <Pressable
@@ -278,7 +278,7 @@ export default function PlayerScreen() {
             { opacity: pressed ? 0.72 : 1 },
           ]}
         >
-          <RepeatFlowerIcon size={26} active={repeat !== "off"} />
+          <RepeatFlowerIcon size={46} active={repeat !== "off"} />
           {repeat !== "off" ? (
             <Text style={styles.repeatTag}>{repeat === "one" ? "1" : "∞"}</Text>
           ) : null}
@@ -498,11 +498,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 6,
+    paddingHorizontal: 2,
   },
   smallCtrl: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",

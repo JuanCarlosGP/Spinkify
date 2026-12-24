@@ -9,8 +9,7 @@ import {
   View,
 } from "react-native";
 import { FolderPlus, RefreshCw, Trash2 } from "lucide-react-native";
-import { CozyCover } from "@/components/art/cozy-art";
-import { FolderMusicIcon } from "@/components/icons/kawaii-icons";
+import { BearStickerIcon, FolderMusicIcon } from "@/components/icons/kawaii-icons";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
 import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
 import { useAppInfo } from "@/hooks/use-app-info";
@@ -114,7 +113,7 @@ export function FoldersSheet({
           <Text style={type.label}>Carpetas vinculadas ({folders.length})</Text>
           {folders.length === 0 ? (
             <View style={styles.emptyFolder}>
-              <CozyCover artKind="forest" size={44} radius={12} />
+              <BearStickerIcon size={58} />
               <Text style={[type.body, styles.emptyText]}>
                 Aún no has añadido carpetas locales. Pulsa «Añadir carpeta» y elige tu carpeta
                 Music o donde guardes tus canciones.
