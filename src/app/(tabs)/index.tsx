@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     overflow: "hidden",
-    minHeight: 148,
+    height: 158,
   },
   heroLeft: {
     flex: 1,
@@ -444,7 +444,9 @@ const styles = StyleSheet.create({
   },
   heroArt: {
     width: "49%",
-    minHeight: 148,
+    height: "100%",
+    position: "relative",
+    overflow: "hidden",
     borderLeftWidth: 1,
     borderLeftColor: colors.border,
   },
