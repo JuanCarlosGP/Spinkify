@@ -33,7 +33,7 @@ export default function PlayerScreen() {
   const { isFavorite, toggleFavorite } = useLibrary();
   const {
     currentTrack,
-    nextTrack,
+    upcomingTracks,
     playing,
     currentTime,
     duration,
@@ -42,6 +42,7 @@ export default function PlayerScreen() {
     togglePlay,
     next,
     prev,
+    playUpcomingAt,
     seekTo,
     toggleShuffle,
     cycleRepeat,
@@ -241,48 +242,54 @@ export default function PlayerScreen() {
         </Pressable>
       </View>
 
-      {/* Siguiente canción */}
-      {nextTrack ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`Siguiente canción: ${nextTrack.title}`}
-          onPress={() => {
-            triggerUiHaptic();
-            void next();
-          }}
-          style={({ pressed }) => [
-            styles.nextCard,
-            shadows.soft,
-            webInteractiveStyle(),
-            { opacity: pressed ? 0.88 : 1 },
-          ]}
-        >
-          <CozyCover
-            coverUri={nextTrack.coverUri}
-            artKind={nextTrack.artKind}
-            size={44}
-            radius={12}
-          />
-          <View style={styles.nextMid}>
-            <Text style={styles.nextLabel}>Siguiente</Text>
-            <Text numberOfLines={1} style={styles.nextTitle}>
-              {nextTrack.title}
-            </Text>
-            <Text numberOfLines={1} style={styles.nextArtist}>
-              {nextTrack.artistName}
-            </Text>
+      {/* Próximas 10 canciones */}
+      <View style={[styles.upcomingCard, shadows.soft]}>
+        <Text style={styles.nextLabel}>
+          {upcomingTracks.length > 0
+            ? `Siguientes (${upcomingTracks.length})`
+            : "Siguientes"}
+        </Text>
+        {upcomingTracks.length > 0 ? (
+          <View style={styles.upcomingList}>
+            {upcomingTracks.map((item, idx) => (
+              <Pressable
+                key={`${item.id}-${idx}`}
+                accessibilityRole="button"
+                accessibilityLabel={`Reproducir siguiente ${idx + 1}: ${item.title}`}
+                onPress={() => {
+                  triggerUiHaptic();
+                  void playUpcomingAt(idx);
+                }}
+                style={({ pressed }) => [
+                  styles.upcomingRow,
+                  webInteractiveStyle(),
+                  { opacity: pressed ? 0.78 : 1 },
+                ]}
+              >
+                <Text style={styles.upcomingIdx}>{idx + 1}</Text>
+                <CozyCover
+                  coverUri={item.coverUri}
+                  artKind={item.artKind}
+                  size={40}
+                  radius={10}
+                />
+                <View style={styles.nextMid}>
+                  <Text numberOfLines={1} style={styles.nextTitle}>
+                    {item.title}
+                  </Text>
+                  <Text numberOfLines={1} style={styles.nextArtist}>
+                    {item.artistName}
+                  </Text>
+                </View>
+              </Pressable>
+            ))}
           </View>
-        </Pressable>
-      ) : (
-        <View style={[styles.nextCard, shadows.soft]}>
-          <View style={styles.nextMid}>
-            <Text style={styles.nextLabel}>Siguiente</Text>
-            <Text numberOfLines={1} style={styles.nextArtist}>
-              No hay más canciones en la cola
-            </Text>
-          </View>
-        </View>
-      )}
+        ) : (
+          <Text numberOfLines={1} style={styles.nextArtist}>
+            No hay más canciones en la cola
+          </Text>
+        )}
+      </View>
 
       <TrackActionsSheet
         track={optionsOpen ? currentTrack : null}
@@ -402,16 +409,30 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  nextCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
+  upcomingCard: {
     backgroundColor: colors.card,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 14,
-    paddingVertical: 11,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  upcomingList: {
+    gap: 6,
+  },
+  upcomingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 3,
+  },
+  upcomingIdx: {
+    width: 18,
+    textAlign: "center",
+    fontFamily: fonts.sansBold,
+    fontSize: 12,
+    color: colors.taupe,
   },
   nextMid: {
     flex: 1,
@@ -427,12 +448,12 @@ const styles = StyleSheet.create({
   },
   nextTitle: {
     fontFamily: fonts.sansBold,
-    fontSize: 15,
+    fontSize: 14.5,
     color: colors.ink,
   },
   nextArtist: {
     fontFamily: fonts.sans,
-    fontSize: 13,
+    fontSize: 12.5,
     color: colors.taupe,
   },
 });
