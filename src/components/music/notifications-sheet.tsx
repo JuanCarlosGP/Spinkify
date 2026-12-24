@@ -77,13 +77,13 @@ export function NotificationsSheet({
             </Pressable>
           </View>
 
-          <Text style={type.body}>
-            {!otaInfo.supported
-              ? "Las actualizaciones OTA funcionan en la APK instalada (no en Expo Go ni web)."
-              : otaInfo.available
-                ? "Hay una actualización OTA nueva lista para aplicar."
-                : "La versión JS actual está al día."}
-          </Text>
+          {!otaInfo.supported || otaInfo.available ? (
+            <Text style={type.body}>
+              {!otaInfo.supported
+                ? "Las actualizaciones OTA funcionan en la APK instalada (no en Expo Go ni web)."
+                : "Hay una actualización OTA nueva lista para aplicar."}
+            </Text>
+          ) : null}
 
           {otaInfo.available ? (
             <Pressable
@@ -129,31 +129,28 @@ export function NotificationsSheet({
 
           {pushToken ? (
             <View style={styles.tokenBox}>
-              <View style={styles.cardTop}>
-                <Text style={styles.pushHint}>Push activo (toca para compartir token)</Text>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => {
-                    triggerUiHaptic();
-                    if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.clipboard) {
-                      void navigator.clipboard.writeText(pushToken).catch(() => {});
-                      return;
-                    }
-                    void Share.share({ message: pushToken }).catch(() => {});
-                  }}
-                  style={({ pressed }) => [
-                    styles.checkBtn,
-                    webInteractiveStyle(),
-                    { opacity: pressed ? 0.7 : 1 },
-                  ]}
-                >
-                  <Share2 color={colors.ink} size={13} strokeWidth={2} />
-                  <Text style={styles.checkText}>Token</Text>
-                </Pressable>
-              </View>
-              <Text selectable style={styles.pushTokenText}>
+              <Text selectable style={[styles.pushTokenText, styles.pushTokenFlex]}>
                 {pushToken}
               </Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  triggerUiHaptic();
+                  if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.clipboard) {
+                    void navigator.clipboard.writeText(pushToken).catch(() => {});
+                    return;
+                  }
+                  void Share.share({ message: pushToken }).catch(() => {});
+                }}
+                style={({ pressed }) => [
+                  styles.checkBtn,
+                  webInteractiveStyle(),
+                  { opacity: pressed ? 0.7 : 1 },
+                ]}
+              >
+                <Share2 color={colors.ink} size={13} strokeWidth={2} />
+                <Text style={styles.checkText}>Token</Text>
+              </Pressable>
             </View>
           ) : (
             <Text style={styles.pushHint}>
@@ -313,8 +310,13 @@ const styles = StyleSheet.create({
     color: colors.taupe,
   },
   tokenBox: {
-    gap: 6,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
     paddingTop: 4,
+  },
+  pushTokenFlex: {
+    flex: 1,
   },
   pushTokenText: {
     fontFamily: fonts.sansSemiBold,
