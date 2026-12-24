@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 /**
- * Expo Go Android can send Expo-Platform twice ("android, android"), causing
- * @expo/cli's resolvePlatform middleware to return 500 on the manifest.
+ * 1. Fix Expo Go Android duplicate Expo-Platform header.
+ * 2. Patch expo-audio with Android lock-screen next/previous skip controls.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
+const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
 const file = path.join(
   root,
   "node_modules/expo/node_modules/@expo/cli/build/src/start/server/middleware/resolvePlatform.js",
@@ -21,4 +24,13 @@ if (fs.existsSync(file)) {
   if (src.includes(from)) {
     fs.writeFileSync(file, src.replace(from, to));
   }
+}
+
+try {
+  const withMediaSkip = require("../plugins/with-media-skip-buttons.js");
+  if (typeof withMediaSkip.patchExpoAudio === "function") {
+    withMediaSkip.patchExpoAudio(root);
+  }
+} catch (e) {
+  console.warn("[postinstall] failed to patch expo-audio:", e);
 }

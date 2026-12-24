@@ -1,7 +1,8 @@
 import { type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { mergeDockOnScroll, useDock } from "@/lib/dock-context";
+import { usePathname } from "expo-router";
+import { usePlayer } from "@/lib/music/player-context";
 import { colors, layout } from "@/lib/theme";
 
 export function Screen({
@@ -14,9 +15,12 @@ export function Screen({
   flush?: boolean;
 }) {
   const insets = useSafeAreaInsets();
-  const dock = useDock();
-  const reserved = dock?.reservedBottom ?? insets.bottom + layout.dockHeight + layout.dockMargin;
-  const bottom = reserved + 16;
+  const pathname = usePathname();
+  const { currentTrack } = usePlayer();
+  const onPlayerScreen = pathname.startsWith("/player");
+  const hasMini = Boolean(currentTrack) && !onPlayerScreen;
+  const miniExtra = hasMini ? layout.miniPlayerHeight + layout.miniPlayerGap : 0;
+  const bottom = insets.bottom + layout.navHeight + miniExtra + 18;
 
   if (!scroll) {
     return (
@@ -24,7 +28,7 @@ export function Screen({
         style={[
           styles.fill,
           {
-            paddingTop: flush ? 0 : insets.top + 8,
+            paddingTop: flush ? 0 : insets.top + 10,
             paddingBottom: bottom,
             paddingHorizontal: flush ? 0 : layout.screenPad,
           },
@@ -42,8 +46,8 @@ export function Screen({
         styles.content,
         { paddingTop: insets.top + 12, paddingBottom: bottom },
       ]}
-      scrollEventThrottle={16}
-      onScroll={mergeDockOnScroll(dock)}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
     >
       {children}
     </ScrollView>
@@ -53,10 +57,10 @@ export function Screen({
 const styles = StyleSheet.create({
   fill: {
     flex: 1,
-    backgroundColor: colors.void,
+    backgroundColor: colors.cream,
   },
   content: {
     paddingHorizontal: layout.screenPad,
-    gap: 18,
+    gap: 20,
   },
 });

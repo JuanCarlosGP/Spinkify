@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { Stack } from "expo-router";
@@ -6,26 +6,26 @@ import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import {
   useFonts,
-  Figtree_400Regular,
-  Figtree_500Medium,
-  Figtree_600SemiBold,
-  Figtree_700Bold,
-} from "@expo-google-fonts/figtree";
-import { InstrumentSerif_400Regular } from "@expo-google-fonts/instrument-serif";
-import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
-import { Dock } from "@/components/layout/dock";
-import { DockProvider } from "@/lib/dock-context";
+  Nunito_400Regular,
+  Nunito_600SemiBold,
+  Nunito_700Bold,
+  Nunito_800ExtraBold,
+} from "@expo-google-fonts/nunito";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { CozyNav } from "@/components/layout/cozy-nav";
+import { MiniPlayer } from "@/components/layout/mini-player";
+import { LibraryProvider } from "@/lib/music/library-context";
+import { PlayerProvider } from "@/lib/music/player-context";
 import { SettingsProvider } from "@/lib/settings/settings-context";
 import { colors } from "@/lib/theme";
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const fonts = {
-  Figtree_400Regular,
-  Figtree_500Medium,
-  Figtree_600SemiBold,
-  Figtree_700Bold,
-  InstrumentSerif_400Regular,
+  Nunito_400Regular,
+  Nunito_600SemiBold,
+  Nunito_700Bold,
+  Nunito_800ExtraBold,
 };
 
 export default function RootLayout() {
@@ -43,40 +43,35 @@ export default function RootLayout() {
   }, [ready]);
 
   if (!ready) {
-    return <View style={{ flex: 1, backgroundColor: colors.void }} />;
+    return <View style={{ flex: 1, backgroundColor: colors.cream }} />;
   }
 
   return (
     <SafeAreaProvider>
       <SettingsProvider>
-        <DockChrome>
-          <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.void }}>
-            <StatusBar style="light" />
-            <Stack
-              screenOptions={{
-                headerShown: false,
-                contentStyle: {
-                  backgroundColor: colors.void,
-                  elevation: 0,
-                  ...(Platform.OS === "web" ? { flex: 1 } : null),
-                },
-              }}
-            >
-              <Stack.Screen name="(tabs)" />
-            </Stack>
-            <Dock />
-          </GestureHandlerRootView>
-        </DockChrome>
+        <LibraryProvider>
+          <PlayerProvider>
+            <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.cream }}>
+              <StatusBar style="dark" />
+              <Stack
+                screenOptions={{
+                  headerShown: false,
+                  contentStyle: {
+                    backgroundColor: colors.cream,
+                    elevation: 0,
+                    ...(Platform.OS === "web" ? { flex: 1 } : null),
+                  },
+                }}
+              >
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="collection/[id]" />
+              </Stack>
+              <MiniPlayer />
+              <CozyNav />
+            </GestureHandlerRootView>
+          </PlayerProvider>
+        </LibraryProvider>
       </SettingsProvider>
     </SafeAreaProvider>
-  );
-}
-
-function DockChrome({ children }: { children: ReactNode }) {
-  const insets = useSafeAreaInsets();
-  return (
-    <DockProvider enabled bottomInset={insets.bottom}>
-      {children}
-    </DockProvider>
   );
 }

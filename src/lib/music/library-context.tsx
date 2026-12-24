@@ -1,0 +1,382 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  DEMO_ALBUMS,
+  DEMO_PLAYLISTS,
+  DEMO_TRACKS,
+  pickCozyArt,
+} from "@/lib/music/demo-catalog";
+import { pickMusicFolder, scanLocalFolders } from "@/lib/music/local-scanner";
+import type { Album, Artist, LocalFolder, Playlist, Track } from "@/lib/music/types";
+
+const STORAGE_KEY = "spinkify.library.v1";
+
+type PersistedLibrary = {
+  userName: string;
+  folders: LocalFolder[];
+  favorites: string[];
+  recents: string[];
+  customPlaylists: Playlist[];
+  lyrics: Record<string, string>;
+  includeDemo: boolean;
+};
+
+const DEFAULT_PERSISTED: PersistedLibrary = {
+  userName: "Osito",
+  folders: [],
+  favorites: ["demo:caminito-al-sol", "demo:tarde-de-helado"],
+  recents: ["demo:caminito-al-sol", "demo:tarde-de-helado", "demo:bajo-las-nubes"],
+  customPlaylists: [],
+  lyrics: {},
+  includeDemo: true,
+};
+
+type LibraryContextValue = {
+  ready: boolean;
+  scanning: boolean;
+  userName: string;
+  setUserName: (name: string) => void;
+  folders: LocalFolder[];
+  includeDemo: boolean;
+  setIncludeDemo: (value: boolean) => void;
+  tracks: Track[];
+  albums: Album[];
+  artists: Artist[];
+  playlists: Playlist[];
+  favoriteIds: Set<string>;
+  favoriteTracks: Track[];
+  recentTracks: Track[];
+  addFolder: () => Promise<{ added: boolean; trackCount: number; error?: string }>;
+  removeFolder: (uri: string) => Promise<void>;
+  rescanFolders: () => Promise<void>;
+  toggleFavorite: (trackId: string) => void;
+  isFavorite: (trackId: string) => boolean;
+  recordRecent: (trackId: string) => void;
+  createPlaylist: (name: string, subtitle?: string) => Playlist;
+  addTrackToPlaylist: (playlistId: string, trackId: string) => void;
+  getLyrics: (track: Track) => string;
+  saveLyrics: (trackId: string, text: string) => void;
+};
+
+const LibraryContext = createContext<LibraryContextValue | null>(null);
+
+export function LibraryProvider({ children }: { children: ReactNode }) {
+  const [persisted, setPersisted] = useState<PersistedLibrary>(DEFAULT_PERSISTED);
+  const [localTracks, setLocalTracks] = useState<Track[]>([]);
+  const [localAlbums, setLocalAlbums] = useState<Album[]>([]);
+  const [localArtists, setLocalArtists] = useState<Artist[]>([]);
+  const [ready, setReady] = useState(false);
+  const [scanning, setScanning] = useState(false);
+
+  const savePersisted = useCallback((next: PersistedLibrary) => {
+    void AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  }, []);
+
+  const runScan = useCallback(
+    async (folders: LocalFolder[]) => {
+      if (folders.length === 0) {
+        setLocalTracks([]);
+        setLocalAlbums([]);
+        setLocalArtists([]);
+        return {};
+      }
+      setScanning(true);
+      try {
+        const result = await scanLocalFolders(folders);
+        setLocalTracks(result.tracks);
+        setLocalAlbums(result.albums);
+        setLocalArtists(result.artists);
+        return result.folderCounts;
+      } finally {
+        setScanning(false);
+      }
+    },
+    [],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const raw = await AsyncStorage.getItem(STORAGE_KEY);
+        if (raw && active) {
+          const parsed = JSON.parse(raw) as Partial<PersistedLibrary>;
+          const merged: PersistedLibrary = { ...DEFAULT_PERSISTED, ...parsed };
+          setPersisted(merged);
+          await runScan(merged.folders);
+        }
+      } catch {
+        // Ignore corrupt storage and use defaults.
+      } finally {
+        if (active) setReady(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [runScan]);
+
+  const updatePersisted = useCallback(
+    (updater: (prev: PersistedLibrary) => PersistedLibrary) => {
+      setPersisted((prev) => {
+        const next = updater(prev);
+        savePersisted(next);
+        return next;
+      });
+    },
+    [savePersisted],
+  );
+
+  const setUserName = useCallback(
+    (name: string) => {
+      updatePersisted((prev) => ({ ...prev, userName: name.trim() || "Osito" }));
+    },
+    [updatePersisted],
+  );
+
+  const setIncludeDemo = useCallback(
+    (value: boolean) => {
+      updatePersisted((prev) => ({ ...prev, includeDemo: value }));
+    },
+    [updatePersisted],
+  );
+
+  const addFolder = useCallback(async () => {
+    try {
+      const picked = await pickMusicFolder();
+      if (!picked) return { added: false, trackCount: 0 };
+      const exists = persisted.folders.some((f) => f.uri === picked.uri);
+      const nextFolders = exists
+        ? persisted.folders
+        : [
+            ...persisted.folders,
+            { uri: picked.uri, name: picked.name, addedAt: Date.now(), trackCount: 0 },
+          ];
+      const counts = await runScan(nextFolders);
+      const withCounts = nextFolders.map((f) => ({
+        ...f,
+        trackCount: counts[f.uri] ?? f.trackCount,
+      }));
+      updatePersisted((prev) => ({ ...prev, folders: withCounts }));
+      return { added: true, trackCount: counts[picked.uri] ?? 0 };
+    } catch (error) {
+      return {
+        added: false,
+        trackCount: 0,
+        error: error instanceof Error ? error.message : "No se pudo añadir la carpeta.",
+      };
+    }
+  }, [persisted.folders, runScan, updatePersisted]);
+
+  const removeFolder = useCallback(
+    async (uri: string) => {
+      const nextFolders = persisted.folders.filter((f) => f.uri !== uri);
+      updatePersisted((prev) => ({ ...prev, folders: nextFolders }));
+      await runScan(nextFolders);
+    },
+    [persisted.folders, runScan, updatePersisted],
+  );
+
+  const rescanFolders = useCallback(async () => {
+    const counts = await runScan(persisted.folders);
+    updatePersisted((prev) => ({
+      ...prev,
+      folders: prev.folders.map((f) => ({ ...f, trackCount: counts[f.uri] ?? f.trackCount })),
+    }));
+  }, [persisted.folders, runScan, updatePersisted]);
+
+  const toggleFavorite = useCallback(
+    (trackId: string) => {
+      updatePersisted((prev) => {
+        const exists = prev.favorites.includes(trackId);
+        const favorites = exists
+          ? prev.favorites.filter((id) => id !== trackId)
+          : [trackId, ...prev.favorites];
+        return { ...prev, favorites };
+      });
+    },
+    [updatePersisted],
+  );
+
+  const recordRecent = useCallback(
+    (trackId: string) => {
+      updatePersisted((prev) => {
+        const recents = [trackId, ...prev.recents.filter((id) => id !== trackId)].slice(0, 24);
+        return { ...prev, recents };
+      });
+    },
+    [updatePersisted],
+  );
+
+  const createPlaylist = useCallback(
+    (name: string, subtitle = "Mi carpeta") => {
+      const playlist: Playlist = {
+        id: `pl:${Date.now()}`,
+        name: name.trim() || "Nueva playlist",
+        subtitle: subtitle.trim() || "Local",
+        trackIds: [],
+        artKind: pickCozyArt(name),
+        createdAt: Date.now(),
+      };
+      updatePersisted((prev) => ({
+        ...prev,
+        customPlaylists: [playlist, ...prev.customPlaylists],
+      }));
+      return playlist;
+    },
+    [updatePersisted],
+  );
+
+  const addTrackToPlaylist = useCallback(
+    (playlistId: string, trackId: string) => {
+      updatePersisted((prev) => ({
+        ...prev,
+        customPlaylists: prev.customPlaylists.map((pl) =>
+          pl.id === playlistId && !pl.trackIds.includes(trackId)
+            ? { ...pl, trackIds: [...pl.trackIds, trackId] }
+            : pl,
+        ),
+      }));
+    },
+    [updatePersisted],
+  );
+
+  const saveLyrics = useCallback(
+    (trackId: string, text: string) => {
+      updatePersisted((prev) => ({
+        ...prev,
+        lyrics: { ...prev.lyrics, [trackId]: text },
+      }));
+    },
+    [updatePersisted],
+  );
+
+  const tracks = useMemo(
+    () => (persisted.includeDemo ? [...localTracks, ...DEMO_TRACKS] : localTracks),
+    [localTracks, persisted.includeDemo],
+  );
+
+  const albums = useMemo(
+    () => (persisted.includeDemo ? [...localAlbums, ...DEMO_ALBUMS] : localAlbums),
+    [localAlbums, persisted.includeDemo],
+  );
+
+  const artists = useMemo(() => {
+    const map = new Map<string, Artist>();
+    for (const a of localArtists) map.set(a.name, a);
+    if (persisted.includeDemo) {
+      for (const alb of DEMO_ALBUMS) {
+        if (!map.has(alb.artistName)) {
+          map.set(alb.artistName, {
+            id: `demo-artist:${alb.artistName}`,
+            name: alb.artistName,
+            albumCount: 1,
+            trackCount: alb.trackCount,
+            artKind: alb.artKind,
+          });
+        }
+      }
+    }
+    return Array.from(map.values());
+  }, [localArtists, persisted.includeDemo]);
+
+  const playlists = useMemo(
+    () =>
+      persisted.includeDemo
+        ? [...persisted.customPlaylists, ...DEMO_PLAYLISTS]
+        : persisted.customPlaylists,
+    [persisted.customPlaylists, persisted.includeDemo],
+  );
+
+  const trackById = useMemo(() => new Map(tracks.map((t) => [t.id, t])), [tracks]);
+  const favoriteIds = useMemo(() => new Set(persisted.favorites), [persisted.favorites]);
+  const favoriteTracks = useMemo(
+    () => persisted.favorites.map((id) => trackById.get(id)).filter((t): t is Track => Boolean(t)),
+    [persisted.favorites, trackById],
+  );
+  const recentTracks = useMemo(
+    () => persisted.recents.map((id) => trackById.get(id)).filter((t): t is Track => Boolean(t)),
+    [persisted.recents, trackById],
+  );
+
+  const isFavorite = useCallback((trackId: string) => favoriteIds.has(trackId), [favoriteIds]);
+
+  const getLyrics = useCallback(
+    (track: Track) =>
+      persisted.lyrics[track.id] ??
+      track.lyrics ??
+      "Añade aquí la letra de esta canción o notas personales para tenerla siempre a mano.",
+    [persisted.lyrics],
+  );
+
+  const value = useMemo<LibraryContextValue>(
+    () => ({
+      ready,
+      scanning,
+      userName: persisted.userName,
+      setUserName,
+      folders: persisted.folders,
+      includeDemo: persisted.includeDemo,
+      setIncludeDemo,
+      tracks,
+      albums,
+      artists,
+      playlists,
+      favoriteIds,
+      favoriteTracks,
+      recentTracks,
+      addFolder,
+      removeFolder,
+      rescanFolders,
+      toggleFavorite,
+      isFavorite,
+      recordRecent,
+      createPlaylist,
+      addTrackToPlaylist,
+      getLyrics,
+      saveLyrics,
+    }),
+    [
+      addFolder,
+      addTrackToPlaylist,
+      albums,
+      artists,
+      createPlaylist,
+      favoriteIds,
+      favoriteTracks,
+      getLyrics,
+      isFavorite,
+      persisted.folders,
+      persisted.includeDemo,
+      persisted.userName,
+      playlists,
+      ready,
+      recentTracks,
+      recordRecent,
+      removeFolder,
+      rescanFolders,
+      saveLyrics,
+      scanning,
+      setIncludeDemo,
+      setUserName,
+      toggleFavorite,
+      tracks,
+    ],
+  );
+
+  return <LibraryContext.Provider value={value}>{children}</LibraryContext.Provider>;
+}
+
+export function useLibrary(): LibraryContextValue {
+  const ctx = useContext(LibraryContext);
+  if (!ctx) throw new Error("useLibrary must be used inside LibraryProvider");
+  return ctx;
+}

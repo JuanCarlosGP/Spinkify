@@ -158,9 +158,9 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(143, 184, 154, 0.16)",
   },
   title: {
-    fontFamily: fonts.serif,
-    fontSize: 26,
-    lineHeight: 30,
+    fontFamily: fonts.sansExtraBold,
+    fontSize: 22,
+    lineHeight: 28,
     letterSpacing: -0.3,
     color: colors.ink,
   },

@@ -8,7 +8,7 @@ export default {
     scheme: "spinkify",
     orientation: "portrait",
     icon: "./assets/icon.png",
-    userInterfaceStyle: "dark",
+    userInterfaceStyle: "light",
     newArchEnabled: true,
     android: {
       package: process.env.SPINKIFY_ANDROID_PACKAGE || "app.spinkify.mobile",
@@ -17,9 +17,15 @@ export default {
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",
         monochromeImage: "./assets/monochrome-icon.png",
-        backgroundColor: "#0E0D0C",
+        backgroundColor: "#FDF8F0",
       },
-      permissions: ["android.permission.INTERNET"],
+      permissions: [
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.WAKE_LOCK",
+        "android.permission.POST_NOTIFICATIONS",
+      ],
       blockedPermissions: ["android.permission.RECORD_AUDIO"],
     },
     plugins: [
@@ -31,11 +37,19 @@ export default {
       [
         "expo-splash-screen",
         {
-          backgroundColor: "#0E0D0C",
+          backgroundColor: "#FDF8F0",
           image: "./assets/splash-icon.png",
-          imageWidth: 140,
+          imageWidth: 150,
         },
       ],
+      [
+        "expo-audio",
+        {
+          microphonePermission: false,
+          recordAudioAndroid: false,
+        },
+      ],
+      "./plugins/with-media-skip-buttons.js",
       "expo-sqlite",
     ],
     web: {
