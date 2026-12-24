@@ -29,7 +29,7 @@ export function MiniPlayer() {
         Platform.OS === "web" ? ({ position: "fixed" } as object) : null,
       ]}
     >
-      <View style={[styles.card, shadows.card]}>
+      <View style={[styles.card, floatingShadow]}>
         <View style={styles.row}>
           <Pressable
             accessibilityRole="button"
@@ -107,6 +107,17 @@ export function MiniPlayer() {
   );
 }
 
+const floatingShadow = Platform.select({
+  web: { boxShadow: "0 6px 20px rgba(74, 52, 40, 0.16)" } as object,
+  default: {
+    shadowColor: "#4A3428",
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 14,
+    elevation: 6,
+  },
+});
+
 const styles = StyleSheet.create({
   host: {
     position: "absolute",
@@ -116,9 +127,9 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 20,
+    borderWidth: 1.5,
+    borderColor: "#B79B81",
     overflow: "hidden",
   },
   row: {
