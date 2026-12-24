@@ -30,6 +30,16 @@ export async function getOtaInfo(): Promise<OtaInfo> {
   }
 }
 
+export async function prefetchOtaUpdate(): Promise<boolean> {
+  if (Platform.OS === "web" || !Updates.isEnabled) return false;
+  try {
+    const fetched = await Updates.fetchUpdateAsync();
+    return Boolean(fetched.isNew);
+  } catch {
+    return false;
+  }
+}
+
 export async function applyOtaUpdate(): Promise<boolean> {
   if (Platform.OS === "web" || !Updates.isEnabled) return false;
   try {

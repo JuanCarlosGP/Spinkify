@@ -17,6 +17,7 @@ import {
   getOtaInfo,
   isApkNotification,
   isOtaNotification,
+  prefetchOtaUpdate,
   type OtaInfo,
 } from "@/lib/ota/apply-update";
 import { fetchRemoteApk, isRemoteApkNewer, type RemoteApk } from "@/lib/ota/github-apk";
@@ -130,14 +131,15 @@ export function OtaProvider({ children }: { children: ReactNode }) {
           pushNotice({
             id,
             kind: "ota",
-            title: "Actualización OTA disponible",
-            body: "Hay mejoras nuevas listas para aplicar sin reinstalar la APK.",
+            title: "Actualización OTA descargándose",
+            body: "Hay mejoras nuevas listas. Pulsa «Aplicar actualización OTA» para reiniciar con ellas.",
           });
+          void prefetchOtaUpdate();
           if (notifyIfNew && Platform.OS === "android" && !isRunningInExpoGo()) {
             void Notifications.scheduleNotificationAsync({
               content: {
                 title: "Spinkify tiene una actualización",
-                body: "Toca para aplicar las últimas mejoras.",
+                body: "Se está descargando en segundo plano. Toca para aplicarla.",
                 data: { ota: true },
               },
               trigger: null,
@@ -151,8 +153,18 @@ export function OtaProvider({ children }: { children: ReactNode }) {
             id,
             kind: "apk",
             title: `Nueva APK ${nextRemote.version} disponible`,
-            body: "Hay una versión nativa nueva en GitHub Releases lista para instalar.",
+            body: "Hay cambios nativos que requieren instalar la nueva APK desde la campanita.",
           });
+          if (notifyIfNew && Platform.OS === "android" && !isRunningInExpoGo()) {
+            void Notifications.scheduleNotificationAsync({
+              content: {
+                title: `Nueva APK Spinkify ${nextRemote.version}`,
+                body: "Requiere actualizar la APK. Toca para descargar e instalar.",
+                data: { apk: true },
+              },
+              trigger: null,
+            }).catch(() => {});
+          }
         }
       } finally {
         setChecking(false);
@@ -194,7 +206,7 @@ export function OtaProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
+    const recordFromNotification = (notification: Notifications.Notification) => {
       const content = notification.request.content;
       const data = content.data as Record<string, unknown> | undefined;
       pushNotice({
@@ -203,10 +215,19 @@ export function OtaProvider({ children }: { children: ReactNode }) {
         title: content.title || "Aviso de Spinkify",
         body: content.body || "Tienes una novedad pendiente.",
       });
+    };
+
+    const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
+      recordFromNotification(notification);
+      const data = notification.request.content.data as Record<string, unknown> | undefined;
+      if (isOtaNotification(data) || isApkNotification(data)) {
+        void checkForUpdates(false);
+      }
     });
 
     const responseSub = Notifications.addNotificationResponseReceivedListener((event) => {
       Notifications.clearLastNotificationResponse();
+      recordFromNotification(event.notification);
       handleNotificationData(
         event.notification.request.content.data as Record<string, unknown> | undefined,
       );
@@ -215,6 +236,7 @@ export function OtaProvider({ children }: { children: ReactNode }) {
     void Notifications.getLastNotificationResponseAsync().then((last) => {
       if (!last || cancelled) return;
       Notifications.clearLastNotificationResponse();
+      recordFromNotification(last.notification);
       handleNotificationData(
         last.notification.request.content.data as Record<string, unknown> | undefined,
       );

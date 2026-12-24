@@ -15,7 +15,8 @@
     "web": "expo start --web",
     "postinstall": "node scripts/fix-expo-platform-header.mjs",
     "typecheck": "tsc --noEmit",
-    "apk:build": "npx eas-cli build --platform android --profile preview",
+    "apk:build": "npx eas-cli build --platform android --profile production",
+    "apk:preview": "npx eas-cli build --platform android --profile preview",
     "apk:local": "npx eas-cli build --platform android --profile github --local --non-interactive --output Spinkify.apk",
     "update:preview": "npx eas-cli update --channel preview && node scripts/notify-ota.mjs preview",
     "update:production": "npx eas-cli update --channel production && node scripts/notify-ota.mjs production"
