@@ -18,6 +18,7 @@ type PlayerContextValue = {
   queue: Track[];
   currentIndex: number;
   currentTrack: Track | null;
+  nextTrack: Track | null;
   playing: boolean;
   loading: boolean;
   currentTime: number;
@@ -81,6 +82,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [duration, setDuration] = useState(0);
   const [shuffle, setShuffle] = useState(false);
   const [repeat, setRepeat] = useState<RepeatMode>("off");
+  const [nextIndex, setNextIndex] = useState<number | null>(null);
 
   const playerRef = useRef<AudioPlayer | null>(null);
   const livePlayersRef = useRef<Set<AudioPlayer>>(new Set());
@@ -93,6 +95,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const stateRef = useRef({
     queue,
     currentIndex,
+    nextIndex,
     playing,
     currentTime,
     duration,
@@ -102,6 +105,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   stateRef.current = {
     queue,
     currentIndex,
+    nextIndex,
     playing,
     currentTime,
     duration,
@@ -110,6 +114,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   };
 
   const currentTrack = queue[currentIndex] ?? null;
+  const nextTrack = nextIndex != null ? (queue[nextIndex] ?? null) : null;
 
   const enqueueOp = useCallback(<T,>(task: () => Promise<T>): Promise<T> => {
     const nextOp = opQueueRef.current.then(task, task);
@@ -383,28 +388,46 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  useEffect(() => {
+    const computed =
+      repeat === "one" && queue.length > 0
+        ? currentIndex
+        : pickNextIndex(queue, currentIndex, shuffle, repeat, false);
+    stateRef.current.nextIndex = computed;
+    setNextIndex(computed);
+  }, [queue, currentIndex, shuffle, repeat, pickNextIndex]);
+
   const next = useCallback(async () => {
-    const { queue: q, currentIndex: idx, shuffle: shuf, repeat: rep } = stateRef.current;
+    const {
+      queue: q,
+      currentIndex: idx,
+      nextIndex: plannedIdx,
+      shuffle: shuf,
+      repeat: rep,
+    } = stateRef.current;
     if (q.length === 0) return;
 
-    const nextIdx = pickNextIndex(q, idx, shuf, rep, false);
-      if (nextIdx == null) {
-        await enqueueOp(async () => {
-          disposeAllPlayers();
-          stateRef.current.playing = false;
-          stateRef.current.currentTime = 0;
-          setPlaying(false);
-          setCurrentTime(0);
-        });
-        return;
-      }
+    const nextIdx =
+      rep !== "one" && plannedIdx != null && plannedIdx < q.length
+        ? plannedIdx
+        : pickNextIndex(q, idx, shuf, rep, false);
+    if (nextIdx == null) {
+      await enqueueOp(async () => {
+        disposeAllPlayers();
+        stateRef.current.playing = false;
+        stateRef.current.currentTime = 0;
+        setPlaying(false);
+        setCurrentTime(0);
+      });
+      return;
+    }
 
     historyRef.current.push(idx);
     if (historyRef.current.length > 40) {
       historyRef.current = historyRef.current.slice(-40);
     }
     await scheduleTrackSwitch(q, nextIdx, true);
-  }, [enqueueOp, pickNextIndex, scheduleTrackSwitch]);
+  }, [disposeAllPlayers, enqueueOp, pickNextIndex, scheduleTrackSwitch]);
 
   const prev = useCallback(async () => {
     const { queue: q, currentIndex: idx, shuffle: shuf, repeat: rep } = stateRef.current;
@@ -436,7 +459,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [enqueueOp, scheduleTrackSwitch]);
 
   const handleEnded = useCallback(async () => {
-    const { queue: q, currentIndex: idx, shuffle: shuf, repeat: rep } = stateRef.current;
+    const {
+      queue: q,
+      currentIndex: idx,
+      nextIndex: plannedIdx,
+      shuffle: shuf,
+      repeat: rep,
+    } = stateRef.current;
     if (q.length === 0) return;
 
     if (rep === "one" && q[idx]) {
@@ -462,7 +491,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const nextIdx = pickNextIndex(q, idx, shuf, rep, true);
+    const nextIdx =
+      plannedIdx != null && plannedIdx < q.length
+        ? plannedIdx
+        : pickNextIndex(q, idx, shuf, rep, true);
     if (nextIdx == null) {
       await enqueueOp(async () => {
         disposeAllPlayers();
@@ -595,6 +627,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       queue,
       currentIndex,
       currentTrack,
+      nextTrack,
       playing,
       loading,
       currentTime,
@@ -621,6 +654,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       duration,
       loading,
       next,
+      nextTrack,
       playTrack,
       playTracks,
       playing,

@@ -4,31 +4,21 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
-import {
-  ChevronDown,
-  ChevronLeft,
-  MoreHorizontal,
-  Trash2,
-} from "lucide-react-native";
+import { ChevronLeft, MoreHorizontal } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
 import {
   BearPlayPauseIcon,
   HeartIcon,
   NextTrackIcon,
-  NotebookMusicIcon,
   PrevTrackIcon,
-  QueueMusicIcon,
   RepeatFlowerIcon,
   ShuffleLeafIcon,
   WatermelonIcon,
 } from "@/components/icons/kawaii-icons";
-import { BottomSheet } from "@/components/layout/bottom-sheet";
-import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { BearSeekBar } from "@/components/player/bear-seek-bar";
 import { Screen } from "@/components/ui/screen";
@@ -42,11 +32,10 @@ import { USE_NATIVE_DRIVER } from "@/lib/use-native-driver";
 export default function PlayerScreen() {
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const { isFavorite, toggleFavorite, getLyrics, saveLyrics } = useLibrary();
+  const { isFavorite, toggleFavorite } = useLibrary();
   const {
-    queue,
-    currentIndex,
     currentTrack,
+    nextTrack,
     playing,
     currentTime,
     duration,
@@ -58,15 +47,9 @@ export default function PlayerScreen() {
     seekTo,
     toggleShuffle,
     cycleRepeat,
-    playTracks,
-    removeFromQueue,
   } = usePlayer();
 
-  const [lyricsOpen, setLyricsOpen] = useState(false);
-  const [queueOpen, setQueueOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [editingLyrics, setEditingLyrics] = useState(false);
-  const [lyricsDraft, setLyricsDraft] = useState("");
   const heartScale = useRef(new Animated.Value(1)).current;
 
   const coverSize = Math.min(width - 56, 300);
@@ -83,9 +66,6 @@ export default function PlayerScreen() {
   }
 
   const fav = isFavorite(currentTrack.id);
-  const lyricsText = getLyrics(currentTrack);
-  const rawFirstLine = (lyricsText.split("\n")[0] ?? "Toca para ver la letra").replace(/[,.;:\s]+$/, "");
-  const previewLine = `${rawFirstLine}...`;
   const coverTitleOverlay =
     currentTrack.albumName === "Melodía del Lago" ? "Melodía\ndel Lago" : undefined;
 
@@ -280,133 +260,48 @@ export default function PlayerScreen() {
         </Pressable>
       </View>
 
-      {/* Tarjeta de Letra y Cola */}
-      <View style={[styles.lyricsCard, shadows.soft]}>
+      {/* Siguiente canción */}
+      {nextTrack ? (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={`Siguiente canción: ${nextTrack.title}`}
           onPress={() => {
             triggerUiHaptic();
-            setLyricsDraft(lyricsText);
-            setEditingLyrics(false);
-            setLyricsOpen(true);
+            void next();
           }}
           style={({ pressed }) => [
-            styles.lyricsMain,
+            styles.nextCard,
+            shadows.soft,
             webInteractiveStyle(),
             { opacity: pressed ? 0.88 : 1 },
           ]}
         >
-          <NotebookMusicIcon size={28} />
-          <View style={styles.lyricsMid}>
-            <Text style={styles.lyricsHeading}>Letra</Text>
-            <View style={styles.lyricsPreviewRow}>
-              <Text numberOfLines={1} style={styles.lyricsPreview}>
-                {previewLine}
-              </Text>
-              <ChevronDown color={colors.taupe} size={16} strokeWidth={2} />
-            </View>
+          <CozyCover
+            coverUri={nextTrack.coverUri}
+            artKind={nextTrack.artKind}
+            size={44}
+            radius={12}
+          />
+          <View style={styles.nextMid}>
+            <Text style={styles.nextLabel}>Siguiente</Text>
+            <Text numberOfLines={1} style={styles.nextTitle}>
+              {nextTrack.title}
+            </Text>
+            <Text numberOfLines={1} style={styles.nextArtist}>
+              {nextTrack.artistName}
+            </Text>
           </View>
         </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Abrir cola de reproducción"
-          hitSlop={10}
-          onPress={() => {
-            triggerUiHaptic();
-            setQueueOpen(true);
-          }}
-          style={[styles.queueBtn, webInteractiveStyle()]}
-        >
-          <QueueMusicIcon size={24} />
-        </Pressable>
-      </View>
-
-      {/* Sheet Letra */}
-      <BottomSheet open={lyricsOpen} onOpenChange={setLyricsOpen} viewportRatio={0.78}>
-        <SheetScrollView contentContainerStyle={styles.sheetBody}>
-          <View style={styles.sheetTopRow}>
-            <View style={styles.sheetTitleWrap}>
-              <NotebookMusicIcon size={24} />
-              <Text style={type.sectionTitle}>Letra · {currentTrack.title}</Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                triggerUiHaptic();
-                if (editingLyrics) {
-                  saveLyrics(currentTrack.id, lyricsDraft);
-                  setEditingLyrics(false);
-                } else {
-                  setLyricsDraft(lyricsText);
-                  setEditingLyrics(true);
-                }
-              }}
-              style={styles.editBtn}
-            >
-              <Text style={styles.editBtnText}>
-                {editingLyrics ? "Guardar" : "Editar"}
-              </Text>
-            </Pressable>
+      ) : (
+        <View style={[styles.nextCard, shadows.soft]}>
+          <View style={styles.nextMid}>
+            <Text style={styles.nextLabel}>Siguiente</Text>
+            <Text numberOfLines={1} style={styles.nextArtist}>
+              No hay más canciones en la cola
+            </Text>
           </View>
-
-          {editingLyrics ? (
-            <TextInput
-              multiline
-              value={lyricsDraft}
-              onChangeText={setLyricsDraft}
-              style={styles.lyricsInput}
-              textAlignVertical="top"
-            />
-          ) : (
-            <Text style={styles.lyricsFull}>{lyricsText}</Text>
-          )}
-        </SheetScrollView>
-      </BottomSheet>
-
-      {/* Sheet Cola */}
-      <BottomSheet open={queueOpen} onOpenChange={setQueueOpen} viewportRatio={0.72}>
-        <SheetScrollView contentContainerStyle={styles.sheetBody}>
-          <Text style={type.sectionTitle}>Cola de reproducción ({queue.length})</Text>
-          {queue.map((item, idx) => {
-            const isNow = idx === currentIndex;
-            return (
-              <View key={`${item.id}-${idx}`} style={[styles.queueRow, isNow ? styles.queueRowActive : null]}>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => {
-                    triggerUiHaptic();
-                    void playTracks(queue, idx);
-                  }}
-                  style={styles.queueMain}
-                >
-                  <CozyCover coverUri={item.coverUri} artKind={item.artKind} size={42} radius={11} />
-                  <View style={styles.queueMeta}>
-                    <Text numberOfLines={1} style={type.itemTitle}>
-                      {item.title}
-                    </Text>
-                    <Text numberOfLines={1} style={type.meta}>
-                      {item.artistName}
-                    </Text>
-                  </View>
-                </Pressable>
-                {queue.length > 1 ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    hitSlop={8}
-                    onPress={() => {
-                      triggerUiHaptic();
-                      removeFromQueue(idx);
-                    }}
-                  >
-                    <Trash2 color={colors.taupe} size={16} strokeWidth={1.8} />
-                  </Pressable>
-                ) : null}
-              </View>
-            );
-          })}
-        </SheetScrollView>
-      </BottomSheet>
+        </View>
+      )}
 
       <TrackActionsSheet
         track={optionsOpen ? currentTrack : null}
@@ -526,122 +421,37 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  lyricsCard: {
+  nextCard: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: 12,
     backgroundColor: colors.card,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 11,
   },
-  lyricsMain: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-  lyricsMid: {
+  nextMid: {
     flex: 1,
     minWidth: 0,
     gap: 1,
   },
-  lyricsHeading: {
+  nextLabel: {
+    fontFamily: fonts.sansBold,
+    fontSize: 11,
+    letterSpacing: 0.4,
+    textTransform: "uppercase",
+    color: colors.taupe,
+  },
+  nextTitle: {
     fontFamily: fonts.sansBold,
     fontSize: 15,
     color: colors.ink,
   },
-  lyricsPreviewRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-  },
-  lyricsPreview: {
+  nextArtist: {
     fontFamily: fonts.sans,
     fontSize: 13,
     color: colors.taupe,
-    flexShrink: 1,
-  },
-  queueBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  sheetBody: {
-    paddingHorizontal: 20,
-    paddingTop: 6,
-    paddingBottom: 32,
-    gap: 14,
-  },
-  sheetTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 10,
-  },
-  sheetTitleWrap: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  editBtn: {
-    backgroundColor: colors.sageSoft,
-    borderWidth: 1,
-    borderColor: colors.sage,
-    borderRadius: 999,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-  },
-  editBtnText: {
-    fontFamily: fonts.sansBold,
-    fontSize: 13,
-    color: colors.ink,
-  },
-  lyricsFull: {
-    fontFamily: fonts.sansSemiBold,
-    fontSize: 16,
-    lineHeight: 26,
-    color: colors.ink,
-  },
-  lyricsInput: {
-    minHeight: 200,
-    backgroundColor: colors.cream,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: 14,
-    fontFamily: fonts.sans,
-    fontSize: 15,
-    lineHeight: 23,
-    color: colors.ink,
-  },
-  queueRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    padding: 8,
-    borderRadius: 14,
-  },
-  queueRowActive: {
-    backgroundColor: colors.sageSoft,
-    borderWidth: 1,
-    borderColor: colors.sage,
-  },
-  queueMain: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  queueMeta: {
-    flex: 1,
-    minWidth: 0,
   },
 });
