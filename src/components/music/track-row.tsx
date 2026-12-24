@@ -27,40 +27,40 @@ export function TrackRow({
   onMore?: () => void;
 }) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => {
-        triggerUiHaptic();
-        onPlay();
-      }}
-      style={({ pressed }) => [
-        styles.row,
-        active ? styles.rowActive : null,
-        webInteractiveStyle(),
-        { opacity: pressed ? 0.85 : 1 },
-      ]}
-    >
-      <CozyCover coverUri={track.coverUri} artKind={track.artKind} size={50} radius={13} />
-      <View style={styles.meta}>
-        <Text numberOfLines={1} style={[styles.title, active ? styles.titleActive : null]}>
-          {track.title}
-        </Text>
-        <Text numberOfLines={1} style={styles.artist}>
-          {track.artistName}
-        </Text>
-      </View>
+    <View style={[styles.row, active ? styles.rowActive : null]}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => {
+          triggerUiHaptic();
+          onPlay();
+        }}
+        style={({ pressed }) => [
+          styles.mainTap,
+          webInteractiveStyle(),
+          { opacity: pressed ? 0.85 : 1 },
+        ]}
+      >
+        <CozyCover coverUri={track.coverUri} artKind={track.artKind} size={50} radius={13} />
+        <View style={styles.meta}>
+          <Text numberOfLines={1} style={[styles.title, active ? styles.titleActive : null]}>
+            {track.title}
+          </Text>
+          <Text numberOfLines={1} style={styles.artist}>
+            {track.artistName}
+          </Text>
+        </View>
+      </Pressable>
 
       {showHeart && onToggleFavorite ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={favorite ? "Quitar de favoritos" : "Añadir a favoritos"}
           hitSlop={8}
-          onPress={(event) => {
-            event.stopPropagation();
+          onPress={() => {
             triggerUiHaptic();
             onToggleFavorite();
           }}
-          style={styles.iconBtn}
+          style={[styles.iconBtn, webInteractiveStyle()]}
         >
           <HeartIcon size={20} filled={favorite} />
         </Pressable>
@@ -70,25 +70,25 @@ export function TrackRow({
         accessibilityRole="button"
         accessibilityLabel={active && playing ? "Pausar" : "Reproducir"}
         hitSlop={6}
-        onPress={(event) => {
-          event.stopPropagation();
+        onPress={() => {
           triggerUiHaptic();
           onPlay();
         }}
         style={({ pressed }) => [
           styles.playCircle,
           active && playing ? styles.playCircleActive : null,
+          webInteractiveStyle(),
           { opacity: pressed ? 0.8 : 1 },
         ]}
       >
         {active && playing ? (
-          <Pause color={colors.ink} size={15} fill={colors.ink} strokeWidth={1.6} />
+          <Pause color={colors.ink} size={14} fill={colors.ink} strokeWidth={1.6} />
         ) : (
           <Play
             color={colors.ink}
-            size={15}
+            size={14}
             fill={active ? colors.ink : "none"}
-            strokeWidth={1.8}
+            strokeWidth={1.75}
             style={{ marginLeft: 1.5 }}
           />
         )}
@@ -99,17 +99,16 @@ export function TrackRow({
           accessibilityRole="button"
           accessibilityLabel={`Opciones de ${track.title}`}
           hitSlop={8}
-          onPress={(event) => {
-            event.stopPropagation();
+          onPress={() => {
             triggerUiHaptic();
             onMore();
           }}
-          style={styles.moreBtn}
+          style={[styles.moreBtn, webInteractiveStyle()]}
         >
           <MoreVertical color={colors.taupe} size={18} strokeWidth={1.8} />
         </Pressable>
       ) : null}
-    </Pressable>
+    </View>
   );
 }
 
@@ -117,8 +116,8 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingVertical: 7,
+    gap: 10,
+    paddingVertical: 6,
     paddingHorizontal: 6,
     borderRadius: 15,
   },
@@ -126,6 +125,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
+  },
+  mainTap: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
   meta: {
     flex: 1,

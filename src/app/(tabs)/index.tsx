@@ -55,7 +55,7 @@ export default function HomeScreen() {
               setNotifRead(true);
               setNotifOpen(true);
             }}
-            style={({ pressed }) => [styles.bellBtn, { opacity: pressed ? 0.78 : 1 }]}
+            style={({ pressed }) => [styles.bellBtn, webInteractiveStyle(), { opacity: pressed ? 0.78 : 1 }]}
           >
             <BellIcon size={24} unread={!notifRead && folders.length === 0} />
           </Pressable>
@@ -66,7 +66,7 @@ export default function HomeScreen() {
               triggerUiHaptic();
               setFoldersOpen(true);
             }}
-            style={({ pressed }) => [{ opacity: pressed ? 0.84 : 1 }]}
+            style={({ pressed }) => [webInteractiveStyle(), { opacity: pressed ? 0.84 : 1 }]}
           >
             <BearAvatarIcon size={40} />
           </Pressable>
@@ -74,32 +74,42 @@ export default function HomeScreen() {
       </View>
 
       {/* Buscador píldora */}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Buscar canciones, playlists, artistas"
-        onPress={() => {
-          triggerUiHaptic();
-          router.push("/search");
-        }}
-        style={({ pressed }) => [
-          styles.searchBar,
-          shadows.soft,
-          webInteractiveStyle(),
-          { opacity: pressed ? 0.92 : 1 },
-        ]}
-      >
-        <Search color={colors.taupe} size={18} strokeWidth={1.85} />
-        <Text numberOfLines={1} style={styles.searchPlaceholder}>
-          Buscar canciones, playlists, artistas...
-        </Text>
+      <View style={[styles.searchBar, shadows.soft]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Buscar canciones, playlists, artistas"
+          onPress={() => {
+            triggerUiHaptic();
+            router.push("/search");
+          }}
+          style={({ pressed }) => [
+            styles.searchTap,
+            webInteractiveStyle(),
+            { opacity: pressed ? 0.85 : 1 },
+          ]}
+        >
+          <Search color={colors.taupe} size={18} strokeWidth={1.85} />
+          <Text numberOfLines={1} style={styles.searchPlaceholder}>
+            Buscar canciones, playlists, artistas...
+          </Text>
+        </Pressable>
         <View style={styles.searchRight}>
-          <Mic color={colors.taupe} size={17} strokeWidth={1.8} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Búsqueda rápida"
+            hitSlop={6}
+            onPress={() => {
+              triggerUiHaptic();
+              router.push("/search");
+            }}
+          >
+            <Mic color={colors.taupe} size={17} strokeWidth={1.8} />
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Carpetas locales"
             hitSlop={8}
-            onPress={(event) => {
-              event.stopPropagation();
+            onPress={() => {
               triggerUiHaptic();
               setFoldersOpen(true);
             }}
@@ -107,27 +117,12 @@ export default function HomeScreen() {
             <SlidersHorizontal color={colors.taupe} size={17} strokeWidth={1.8} />
           </Pressable>
         </View>
-      </Pressable>
+      </View>
 
       {/* Para ti hoy */}
       <View style={styles.section}>
         <Text style={type.sectionTitle}>Para ti hoy</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            triggerUiHaptic();
-            if (morningMix.length > 0) {
-              void playTracks(morningMix, 0);
-              router.push("/player");
-            }
-          }}
-          style={({ pressed }) => [
-            styles.heroCard,
-            shadows.card,
-            webInteractiveStyle(),
-            { opacity: pressed ? 0.95 : 1 },
-          ]}
-        >
+        <View style={[styles.heroCard, shadows.card]}>
           <View style={styles.heroLeft}>
             <Text style={styles.heroTitle}>Mix de la Mañana</Text>
             <Text style={styles.heroSub}>
@@ -135,8 +130,7 @@ export default function HomeScreen() {
             </Text>
             <Pressable
               accessibilityRole="button"
-              onPress={(event) => {
-                event.stopPropagation();
+              onPress={() => {
                 triggerUiHaptic();
                 if (morningMix.length > 0) {
                   void playTracks(morningMix, 0);
@@ -144,17 +138,29 @@ export default function HomeScreen() {
               }}
               style={({ pressed }) => [
                 styles.listenPill,
+                webInteractiveStyle(),
                 { opacity: pressed ? 0.86 : 1 },
               ]}
             >
-              <Play color={colors.ink} size={13} fill={colors.ink} strokeWidth={1.6} />
+              <Play color={colors.ink} size={12} fill={colors.ink} strokeWidth={1.6} />
               <Text style={styles.listenText}>Escuchar</Text>
             </Pressable>
           </View>
-          <View style={styles.heroArt}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Abrir Mix de la Mañana"
+            onPress={() => {
+              triggerUiHaptic();
+              if (morningMix.length > 0) {
+                void playTracks(morningMix, 0);
+                router.push("/player");
+              }
+            }}
+            style={styles.heroArt}
+          >
             <CozyArtwork kind="hero" />
-          </View>
-        </Pressable>
+          </Pressable>
+        </View>
       </View>
 
       {/* Tus Playlists Favoritas */}
@@ -170,7 +176,7 @@ export default function HomeScreen() {
               triggerUiHaptic();
               router.push({ pathname: "/library", params: { tab: "playlists" } });
             }}
-            style={styles.seeAllBtn}
+            style={[styles.seeAllBtn, webInteractiveStyle()]}
           >
             <Text style={styles.seeAllText}>Ver todo</Text>
             <ChevronRight color={colors.taupe} size={16} strokeWidth={2} />
@@ -202,7 +208,7 @@ export default function HomeScreen() {
               <CozyCover
                 coverUri={playlist.coverUri}
                 artKind={playlist.artKind}
-                size={128}
+                size={126}
                 radius={18}
                 style={shadows.soft}
               />
@@ -227,7 +233,7 @@ export default function HomeScreen() {
               triggerUiHaptic();
               router.push("/library");
             }}
-            style={styles.seeAllBtn}
+            style={[styles.seeAllBtn, webInteractiveStyle()]}
           >
             <Text style={styles.seeAllText}>Ver todo</Text>
             <ChevronRight color={colors.taupe} size={16} strokeWidth={2} />
@@ -323,7 +329,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 15,
-    paddingVertical: 12,
+    paddingVertical: 11,
+  },
+  searchTap: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
   },
   searchPlaceholder: {
     flex: 1,
@@ -337,7 +350,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   section: {
-    gap: 12,
+    gap: 11,
   },
   sectionHead: {
     flexDirection: "row",
@@ -366,7 +379,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     overflow: "hidden",
-    minHeight: 146,
+    minHeight: 148,
   },
   heroLeft: {
     flex: 1,
@@ -405,8 +418,8 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   heroArt: {
-    width: "46%",
-    minHeight: 146,
+    width: "49%",
+    minHeight: 148,
     borderLeftWidth: 1,
     borderLeftColor: colors.border,
   },
@@ -415,8 +428,8 @@ const styles = StyleSheet.create({
     paddingRight: 8,
   },
   plCard: {
-    width: 128,
-    gap: 6,
+    width: 126,
+    gap: 5,
   },
   plTitle: {
     fontFamily: fonts.sansBold,
@@ -431,7 +444,7 @@ const styles = StyleSheet.create({
     color: colors.taupe,
   },
   recentList: {
-    gap: 4,
+    gap: 3,
   },
   notifContent: {
     paddingHorizontal: 22,

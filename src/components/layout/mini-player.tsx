@@ -29,47 +29,49 @@ export function MiniPlayer() {
         Platform.OS === "web" ? ({ position: "fixed" } as object) : null,
       ]}
     >
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Abrir reproductor: ${currentTrack.title}`}
-        onPress={() => {
-          triggerUiHaptic();
-          router.push("/player");
-        }}
-        style={({ pressed }) => [
-          styles.card,
-          shadows.card,
-          webInteractiveStyle(),
-          { opacity: pressed ? 0.94 : 1 },
-        ]}
-      >
+      <View style={[styles.card, shadows.card]}>
         <View style={styles.row}>
-          <CozyCover
-            coverUri={currentTrack.coverUri}
-            artKind={currentTrack.artKind}
-            size={42}
-            radius={11}
-          />
-          <View style={styles.meta}>
-            <Text numberOfLines={1} style={styles.title}>
-              {currentTrack.title}
-            </Text>
-            <Text numberOfLines={1} style={styles.artist}>
-              {currentTrack.artistName}
-            </Text>
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Abrir reproductor: ${currentTrack.title}`}
+            onPress={() => {
+              triggerUiHaptic();
+              router.push("/player");
+            }}
+            style={({ pressed }) => [
+              styles.mainTap,
+              webInteractiveStyle(),
+              { opacity: pressed ? 0.88 : 1 },
+            ]}
+          >
+            <CozyCover
+              coverUri={currentTrack.coverUri}
+              artKind={currentTrack.artKind}
+              size={44}
+              radius={11}
+            />
+            <View style={styles.meta}>
+              <Text numberOfLines={1} style={styles.title}>
+                {currentTrack.title}
+              </Text>
+              <Text numberOfLines={1} style={styles.artist}>
+                {currentTrack.artistName}
+              </Text>
+            </View>
+          </Pressable>
+
           <View style={styles.controls}>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={playing ? "Pausar" : "Reproducir"}
               hitSlop={8}
-              onPress={(event) => {
-                event.stopPropagation();
+              onPress={() => {
                 triggerUiHaptic();
                 togglePlay();
               }}
               style={({ pressed }) => [
                 styles.ctrlBtn,
+                webInteractiveStyle(),
                 { opacity: pressed ? 0.7 : 1 },
               ]}
             >
@@ -83,13 +85,13 @@ export function MiniPlayer() {
               accessibilityRole="button"
               accessibilityLabel="Siguiente canción"
               hitSlop={8}
-              onPress={(event) => {
-                event.stopPropagation();
+              onPress={() => {
                 triggerUiHaptic();
                 void next();
               }}
               style={({ pressed }) => [
                 styles.ctrlBtn,
+                webInteractiveStyle(),
                 { opacity: pressed ? 0.7 : 1 },
               ]}
             >
@@ -100,7 +102,7 @@ export function MiniPlayer() {
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
         </View>
-      </Pressable>
+      </View>
     </View>
   );
 }
@@ -123,7 +125,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 12,
-    paddingVertical: 10,
+    paddingVertical: 9,
+    gap: 10,
+  },
+  mainTap: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   meta: {
@@ -133,13 +142,13 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: fonts.sansBold,
-    fontSize: 14,
-    lineHeight: 18,
+    fontSize: 15,
+    lineHeight: 19,
     color: colors.ink,
   },
   artist: {
     fontFamily: fonts.sans,
-    fontSize: 12,
+    fontSize: 12.5,
     lineHeight: 16,
     color: colors.taupe,
   },

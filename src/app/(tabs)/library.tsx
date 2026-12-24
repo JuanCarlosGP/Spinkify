@@ -18,7 +18,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
-import { BearNoteIcon, FolderMusicIcon, HeartIcon } from "@/components/icons/kawaii-icons";
+import { BearNoteIcon, HeartIcon } from "@/components/icons/kawaii-icons";
 import { FoldersSheet } from "@/components/music/folders-sheet";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
@@ -135,6 +135,7 @@ export default function LibraryScreen() {
             style={({ pressed }) => [
               styles.squareBtn,
               shadows.soft,
+              webInteractiveStyle(),
               { opacity: pressed ? 0.84 : 1 },
             ]}
           >
@@ -150,10 +151,12 @@ export default function LibraryScreen() {
             style={({ pressed }) => [
               styles.squareBtn,
               shadows.soft,
+              webInteractiveStyle(),
               { opacity: pressed ? 0.84 : 1 },
             ]}
           >
             <SlidersHorizontal color={colors.ink} size={19} strokeWidth={1.85} />
+            {folders.length === 0 ? <View style={styles.folderDot} /> : null}
           </Pressable>
         </View>
       </View>
@@ -189,27 +192,6 @@ export default function LibraryScreen() {
         })}
       </ScrollView>
 
-      {/* Banner sutil de carpetas locales */}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          triggerUiHaptic();
-          setFoldersOpen(true);
-        }}
-        style={({ pressed }) => [
-          styles.folderBanner,
-          { opacity: pressed ? 0.9 : 1 },
-        ]}
-      >
-        <FolderMusicIcon size={20} />
-        <Text numberOfLines={1} style={styles.folderBannerText}>
-          {folders.length === 0
-            ? "Conecta tu carpeta de música en Android"
-            : `${folders.length} carpeta(s) local(es) · ${tracks.length} canciones`}
-        </Text>
-        <Text style={styles.folderBannerAction}>Configurar</Text>
-      </Pressable>
-
       {/* Subcabecera */}
       <View style={styles.subHead}>
         <Text style={styles.subCount}>{countText}</Text>
@@ -220,7 +202,7 @@ export default function LibraryScreen() {
               triggerUiHaptic();
               setSort((prev) => (prev === "recent" ? "alpha" : "recent"));
             }}
-            style={styles.sortPart}
+            style={[styles.sortPart, webInteractiveStyle()]}
           >
             <Text style={styles.sortText}>
               {sort === "recent" ? "Recientes" : "A–Z"}
@@ -235,7 +217,7 @@ export default function LibraryScreen() {
               triggerUiHaptic();
               setViewMode((prev) => (prev === "grid" ? "list" : "grid"));
             }}
-            style={styles.viewPart}
+            style={[styles.viewPart, webInteractiveStyle()]}
           >
             {viewMode === "grid" ? (
               <List color={colors.ink} size={16} strokeWidth={1.85} />
@@ -250,42 +232,48 @@ export default function LibraryScreen() {
       {filter === "albums" ? (
         viewMode === "grid" ? (
           <View style={[styles.grid, { gap: gridGap }]}>
-            {sortedAlbums.map((album, idx) => {
-              const showHeartBadge = idx === 4;
+            {sortedAlbums.map((album) => {
+              const showHeartBadge = album.id === "demo-album:helado-de-sandia";
+              const openAlbum = () => {
+                triggerUiHaptic();
+                router.push({
+                  pathname: "/collection/[id]",
+                  params: { id: album.id, kind: "album" },
+                });
+              };
               return (
-                <Pressable
-                  key={album.id}
-                  accessibilityRole="button"
-                  onPress={() => {
-                    triggerUiHaptic();
-                    router.push({
-                      pathname: "/collection/[id]",
-                      params: { id: album.id, kind: "album" },
-                    });
-                  }}
-                  style={({ pressed }) => [
-                    styles.albumCard,
-                    { width: tileSize, opacity: pressed ? 0.9 : 1 },
-                  ]}
-                >
+                <View key={album.id} style={[styles.albumCard, { width: tileSize }]}>
                   <View style={styles.coverBox}>
-                    <CozyCover
-                      coverUri={album.coverUri}
-                      artKind={album.artKind}
-                      size={tileSize}
-                      radius={16}
-                      style={shadows.soft}
-                    />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Abrir álbum ${album.name}`}
+                      onPress={openAlbum}
+                      style={({ pressed }) => [
+                        webInteractiveStyle(),
+                        { opacity: pressed ? 0.92 : 1 },
+                      ]}
+                    >
+                      <CozyCover
+                        coverUri={album.coverUri}
+                        artKind={album.artKind}
+                        size={tileSize}
+                        radius={16}
+                        style={shadows.soft}
+                      />
+                    </Pressable>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Reproducir ${album.name}`}
                       hitSlop={6}
-                      onPress={(event) => {
-                        event.stopPropagation();
+                      onPress={() => {
                         triggerUiHaptic();
                         playAlbum(album.id);
                       }}
-                      style={styles.floatingCornerBtn}
+                      style={({ pressed }) => [
+                        styles.floatingCornerBtn,
+                        webInteractiveStyle(),
+                        { opacity: pressed ? 0.8 : 1 },
+                      ]}
                     >
                       {showHeartBadge ? (
                         <HeartIcon size={14} filled={false} />
@@ -300,47 +288,49 @@ export default function LibraryScreen() {
                       )}
                     </Pressable>
                   </View>
-                  <Text numberOfLines={1} style={styles.albumTitle}>
-                    {album.name}
-                  </Text>
-                  <Text numberOfLines={1} style={styles.albumArtist}>
-                    {album.artistName}
-                  </Text>
-                  <Text numberOfLines={1} style={styles.albumCount}>
-                    {album.trackCount} canciones
-                  </Text>
-                </Pressable>
+                  <Pressable onPress={openAlbum} style={styles.albumMetaTap}>
+                    <Text numberOfLines={1} style={styles.albumTitle}>
+                      {album.name}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.albumArtist}>
+                      {album.artistName}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.albumCount}>
+                      {album.trackCount} canciones
+                    </Text>
+                  </Pressable>
+                </View>
               );
             })}
           </View>
         ) : (
           <View style={styles.listCol}>
             {sortedAlbums.map((album) => (
-              <Pressable
-                key={album.id}
-                accessibilityRole="button"
-                onPress={() => {
-                  triggerUiHaptic();
-                  router.push({
-                    pathname: "/collection/[id]",
-                    params: { id: album.id, kind: "album" },
-                  });
-                }}
-                style={styles.listRow}
-              >
-                <CozyCover coverUri={album.coverUri} artKind={album.artKind} size={54} radius={13} />
-                <View style={styles.listMeta}>
-                  <Text numberOfLines={1} style={type.itemTitle}>
-                    {album.name}
-                  </Text>
-                  <Text numberOfLines={1} style={type.meta}>
-                    {album.artistName} · {album.trackCount} canciones
-                  </Text>
-                </View>
+              <View key={album.id} style={styles.listRow}>
                 <Pressable
                   accessibilityRole="button"
-                  onPress={(event) => {
-                    event.stopPropagation();
+                  onPress={() => {
+                    triggerUiHaptic();
+                    router.push({
+                      pathname: "/collection/[id]",
+                      params: { id: album.id, kind: "album" },
+                    });
+                  }}
+                  style={styles.listRowMain}
+                >
+                  <CozyCover coverUri={album.coverUri} artKind={album.artKind} size={54} radius={13} />
+                  <View style={styles.listMeta}>
+                    <Text numberOfLines={1} style={type.itemTitle}>
+                      {album.name}
+                    </Text>
+                    <Text numberOfLines={1} style={type.meta}>
+                      {album.artistName} · {album.trackCount} canciones
+                    </Text>
+                  </View>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
                     triggerUiHaptic();
                     playAlbum(album.id);
                   }}
@@ -348,7 +338,7 @@ export default function LibraryScreen() {
                 >
                   <Play color={colors.ink} size={15} fill={colors.ink} />
                 </Pressable>
-              </Pressable>
+              </View>
             ))}
           </View>
         )
@@ -478,6 +468,16 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     alignItems: "center",
     justifyContent: "center",
+    position: "relative",
+  },
+  folderDot: {
+    position: "absolute",
+    top: 7,
+    right: 7,
+    width: 7,
+    height: 7,
+    borderRadius: 999,
+    backgroundColor: colors.sageDeep,
   },
   chipsRow: {
     gap: 9,
@@ -504,28 +504,6 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     fontFamily: fonts.sansBold,
-  },
-  folderBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    backgroundColor: colors.creamWarm,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-  },
-  folderBannerText: {
-    flex: 1,
-    fontFamily: fonts.sansSemiBold,
-    fontSize: 13,
-    color: colors.ink,
-  },
-  folderBannerAction: {
-    fontFamily: fonts.sansBold,
-    fontSize: 12,
-    color: colors.sageDeep,
   },
   subHead: {
     flexDirection: "row",
@@ -592,6 +570,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  albumMetaTap: {
+    gap: 1,
+  },
   albumTitle: {
     fontFamily: fonts.sansBold,
     fontSize: 13,
@@ -622,6 +603,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: 10,
+  },
+  listRowMain: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
   listMeta: {
     flex: 1,

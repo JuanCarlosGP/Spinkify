@@ -86,6 +86,8 @@ export default function PlayerScreen() {
   const fav = isFavorite(currentTrack.id);
   const lyricsText = getLyrics(currentTrack);
   const previewLine = lyricsText.split("\n")[0] ?? "Toca para ver la letra...";
+  const coverTitleOverlay =
+    currentTrack.albumName === "Melodía del Lago" ? "Melodía\ndel Lago" : undefined;
 
   function handleToggleFav() {
     if (!currentTrack) return;
@@ -122,6 +124,7 @@ export default function PlayerScreen() {
           style={({ pressed }) => [
             styles.headerBoxBtn,
             shadows.soft,
+            webInteractiveStyle(),
             { opacity: pressed ? 0.82 : 1 },
           ]}
         >
@@ -143,6 +146,7 @@ export default function PlayerScreen() {
           style={({ pressed }) => [
             styles.headerBoxBtn,
             shadows.soft,
+            webInteractiveStyle(),
             { opacity: pressed ? 0.82 : 1 },
           ]}
         >
@@ -157,7 +161,7 @@ export default function PlayerScreen() {
           artKind={currentTrack.artKind}
           size={coverSize}
           radius={26}
-          titleOverlay={currentTrack.albumName}
+          titleOverlay={coverTitleOverlay}
           style={[shadows.cover, styles.mainCover]}
         />
       </View>
@@ -172,14 +176,14 @@ export default function PlayerScreen() {
             <Text numberOfLines={1} style={styles.trackArtist}>
               {currentTrack.artistName}
             </Text>
-            <WatermelonIcon size={16} />
+            <WatermelonIcon size={17} />
           </View>
         </View>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={fav ? "Quitar de favoritos" : "Marcar favorito"}
           onPress={handleToggleFav}
-          style={styles.heartBtn}
+          style={[styles.heartBtn, webInteractiveStyle()]}
         >
           <Animated.View style={{ transform: [{ scale: heartScale }] }}>
             <HeartIcon size={28} filled={fav} />
@@ -203,9 +207,13 @@ export default function PlayerScreen() {
             triggerUiHaptic();
             toggleShuffle();
           }}
-          style={({ pressed }) => [styles.smallCtrl, { opacity: pressed ? 0.72 : 1 }]}
+          style={({ pressed }) => [
+            styles.smallCtrl,
+            webInteractiveStyle(),
+            { opacity: pressed ? 0.72 : 1 },
+          ]}
         >
-          <ShuffleLeafIcon size={24} active={shuffle} />
+          <ShuffleLeafIcon size={26} active={shuffle} />
           {shuffle ? <View style={styles.ctrlDot} /> : null}
         </Pressable>
 
@@ -216,7 +224,11 @@ export default function PlayerScreen() {
             triggerUiHaptic();
             void prev();
           }}
-          style={({ pressed }) => [styles.smallCtrl, { opacity: pressed ? 0.72 : 1 }]}
+          style={({ pressed }) => [
+            styles.smallCtrl,
+            webInteractiveStyle(),
+            { opacity: pressed ? 0.72 : 1 },
+          ]}
         >
           <PrevTrackIcon size={28} />
         </Pressable>
@@ -234,7 +246,7 @@ export default function PlayerScreen() {
             { transform: [{ scale: pressed ? 0.94 : 1 }] },
           ]}
         >
-          <BearPlayPauseIcon playing={playing} size={74} />
+          <BearPlayPauseIcon playing={playing} size={78} />
         </Pressable>
 
         <Pressable
@@ -244,7 +256,11 @@ export default function PlayerScreen() {
             triggerUiHaptic();
             void next();
           }}
-          style={({ pressed }) => [styles.smallCtrl, { opacity: pressed ? 0.72 : 1 }]}
+          style={({ pressed }) => [
+            styles.smallCtrl,
+            webInteractiveStyle(),
+            { opacity: pressed ? 0.72 : 1 },
+          ]}
         >
           <NextTrackIcon size={28} />
         </Pressable>
@@ -256,9 +272,13 @@ export default function PlayerScreen() {
             triggerUiHaptic();
             cycleRepeat();
           }}
-          style={({ pressed }) => [styles.smallCtrl, { opacity: pressed ? 0.72 : 1 }]}
+          style={({ pressed }) => [
+            styles.smallCtrl,
+            webInteractiveStyle(),
+            { opacity: pressed ? 0.72 : 1 },
+          ]}
         >
-          <RepeatFlowerIcon size={24} active={repeat !== "off"} />
+          <RepeatFlowerIcon size={26} active={repeat !== "off"} />
           {repeat !== "off" ? (
             <Text style={styles.repeatTag}>{repeat === "one" ? "1" : "∞"}</Text>
           ) : null}
@@ -266,45 +286,46 @@ export default function PlayerScreen() {
       </View>
 
       {/* Tarjeta de Letra y Cola */}
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => {
-          triggerUiHaptic();
-          setLyricsDraft(lyricsText);
-          setEditingLyrics(false);
-          setLyricsOpen(true);
-        }}
-        style={({ pressed }) => [
-          styles.lyricsCard,
-          shadows.soft,
-          webInteractiveStyle(),
-          { opacity: pressed ? 0.94 : 1 },
-        ]}
-      >
-        <NotebookMusicIcon size={28} />
-        <View style={styles.lyricsMid}>
-          <Text style={styles.lyricsHeading}>Letra</Text>
-          <View style={styles.lyricsPreviewRow}>
-            <Text numberOfLines={1} style={styles.lyricsPreview}>
-              {previewLine}
-            </Text>
-            <ChevronDown color={colors.taupe} size={16} strokeWidth={2} />
+      <View style={[styles.lyricsCard, shadows.soft]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => {
+            triggerUiHaptic();
+            setLyricsDraft(lyricsText);
+            setEditingLyrics(false);
+            setLyricsOpen(true);
+          }}
+          style={({ pressed }) => [
+            styles.lyricsMain,
+            webInteractiveStyle(),
+            { opacity: pressed ? 0.88 : 1 },
+          ]}
+        >
+          <NotebookMusicIcon size={28} />
+          <View style={styles.lyricsMid}>
+            <Text style={styles.lyricsHeading}>Letra</Text>
+            <View style={styles.lyricsPreviewRow}>
+              <Text numberOfLines={1} style={styles.lyricsPreview}>
+                {previewLine}
+              </Text>
+              <ChevronDown color={colors.taupe} size={16} strokeWidth={2} />
+            </View>
           </View>
-        </View>
+        </Pressable>
+
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Abrir cola de reproducción"
           hitSlop={10}
-          onPress={(event) => {
-            event.stopPropagation();
+          onPress={() => {
             triggerUiHaptic();
             setQueueOpen(true);
           }}
-          style={styles.queueBtn}
+          style={[styles.queueBtn, webInteractiveStyle()]}
         >
-          <QueueMusicIcon size={22} />
+          <QueueMusicIcon size={24} />
         </Pressable>
-      </Pressable>
+      </View>
 
       {/* Sheet Letra */}
       <BottomSheet open={lyricsOpen} onOpenChange={setLyricsOpen} viewportRatio={0.78}>
@@ -355,30 +376,30 @@ export default function PlayerScreen() {
           {queue.map((item, idx) => {
             const isNow = idx === currentIndex;
             return (
-              <Pressable
-                key={`${item.id}-${idx}`}
-                accessibilityRole="button"
-                onPress={() => {
-                  triggerUiHaptic();
-                  void playTracks(queue, idx);
-                }}
-                style={[styles.queueRow, isNow ? styles.queueRowActive : null]}
-              >
-                <CozyCover coverUri={item.coverUri} artKind={item.artKind} size={42} radius={11} />
-                <View style={styles.queueMeta}>
-                  <Text numberOfLines={1} style={type.itemTitle}>
-                    {item.title}
-                  </Text>
-                  <Text numberOfLines={1} style={type.meta}>
-                    {item.artistName}
-                  </Text>
-                </View>
+              <View key={`${item.id}-${idx}`} style={[styles.queueRow, isNow ? styles.queueRowActive : null]}>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    triggerUiHaptic();
+                    void playTracks(queue, idx);
+                  }}
+                  style={styles.queueMain}
+                >
+                  <CozyCover coverUri={item.coverUri} artKind={item.artKind} size={42} radius={11} />
+                  <View style={styles.queueMeta}>
+                    <Text numberOfLines={1} style={type.itemTitle}>
+                      {item.title}
+                    </Text>
+                    <Text numberOfLines={1} style={type.meta}>
+                      {item.artistName}
+                    </Text>
+                  </View>
+                </Pressable>
                 {queue.length > 1 ? (
                   <Pressable
                     accessibilityRole="button"
                     hitSlop={8}
-                    onPress={(event) => {
-                      event.stopPropagation();
+                    onPress={() => {
                       triggerUiHaptic();
                       removeFromQueue(idx);
                     }}
@@ -386,7 +407,7 @@ export default function PlayerScreen() {
                     <Trash2 color={colors.taupe} size={16} strokeWidth={1.8} />
                   </Pressable>
                 ) : null}
-              </Pressable>
+              </View>
             );
           })}
         </SheetScrollView>
@@ -451,8 +472,8 @@ const styles = StyleSheet.create({
   },
   trackTitle: {
     fontFamily: fonts.sansExtraBold,
-    fontSize: 24,
-    lineHeight: 30,
+    fontSize: 25,
+    lineHeight: 31,
     color: colors.ink,
   },
   artistLine: {
@@ -508,13 +529,20 @@ const styles = StyleSheet.create({
   lyricsCard: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
     backgroundColor: colors.card,
     borderRadius: 18,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: 14,
     paddingVertical: 12,
+  },
+  lyricsMain: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
   lyricsMid: {
     flex: 1,
@@ -604,6 +632,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.sageSoft,
     borderWidth: 1,
     borderColor: colors.sage,
+  },
+  queueMain: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
   },
   queueMeta: {
     flex: 1,

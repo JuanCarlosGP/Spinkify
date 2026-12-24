@@ -5,6 +5,8 @@ export type CozyArtKind =
   | "cloud"
   | "watermelon"
   | "train"
+  | "guitar"
+  | "happyCloud"
   | "hero";
 
 export type LocalFolder = {

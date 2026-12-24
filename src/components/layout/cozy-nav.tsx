@@ -176,21 +176,21 @@ const styles = StyleSheet.create({
   activeDot: {
     position: "absolute",
     top: -1,
-    right: -3,
-    width: 8,
-    height: 8,
+    right: -4,
+    width: 9,
+    height: 9,
     borderRadius: 999,
     backgroundColor: colors.sage,
     borderWidth: 1.5,
     borderColor: colors.card,
   },
   labelPill: {
-    paddingHorizontal: 9,
-    paddingVertical: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 2.5,
     borderRadius: 999,
   },
   labelPillActive: {
-    backgroundColor: colors.sageSoft,
+    backgroundColor: "#D6E8DA",
   },
   labelText: {
     fontFamily: fonts.sansSemiBold,

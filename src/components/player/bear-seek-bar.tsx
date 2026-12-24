@@ -72,7 +72,7 @@ export function BearSeekBar({
     }
   };
 
-  const thumbSize = 28;
+  const thumbSize = 30;
   const thumbLeft = Math.max(
     0,
     Math.min(trackWidth - thumbSize, liveRatio * trackWidth - thumbSize / 2),
@@ -122,9 +122,9 @@ const styles = StyleSheet.create({
   },
   thumbWrap: {
     position: "absolute",
-    top: 2,
-    width: 28,
-    height: 28,
+    top: 1,
+    width: 30,
+    height: 30,
     alignItems: "center",
     justifyContent: "center",
   },
