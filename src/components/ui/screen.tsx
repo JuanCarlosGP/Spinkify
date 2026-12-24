@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname } from "expo-router";
+import { useChrome } from "@/lib/layout/chrome-context";
 import { usePlayer } from "@/lib/music/player-context";
 import { colors, layout } from "@/lib/theme";
 
@@ -16,6 +17,7 @@ export function Screen({
 }) {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
+  const chrome = useChrome();
   const { currentTrack } = usePlayer();
   const onPlayerScreen = pathname.startsWith("/player");
   const hasMini = Boolean(currentTrack) && !onPlayerScreen;
@@ -48,6 +50,8 @@ export function Screen({
       ]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      onScroll={chrome?.handleScroll}
+      scrollEventThrottle={16}
     >
       {children}
     </ScrollView>

@@ -14,6 +14,7 @@ import {
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CozyNav } from "@/components/layout/cozy-nav";
 import { MiniPlayer } from "@/components/layout/mini-player";
+import { ChromeProvider } from "@/lib/layout/chrome-context";
 import { LibraryProvider } from "@/lib/music/library-context";
 import { PlayerProvider } from "@/lib/music/player-context";
 import { OtaProvider } from "@/lib/ota/ota-context";
@@ -53,24 +54,26 @@ export default function RootLayout() {
         <OtaProvider>
           <LibraryProvider>
             <PlayerProvider>
-              <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.cream }}>
-                <StatusBar style="dark" />
-                <Stack
-                  screenOptions={{
-                    headerShown: false,
-                    contentStyle: {
-                      backgroundColor: colors.cream,
-                      elevation: 0,
-                      ...(Platform.OS === "web" ? { flex: 1 } : null),
-                    },
-                  }}
-                >
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen name="collection/[id]" />
-                </Stack>
-                <MiniPlayer />
-                <CozyNav />
-              </GestureHandlerRootView>
+              <ChromeProvider>
+                <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.cream }}>
+                  <StatusBar style="dark" />
+                  <Stack
+                    screenOptions={{
+                      headerShown: false,
+                      contentStyle: {
+                        backgroundColor: colors.cream,
+                        elevation: 0,
+                        ...(Platform.OS === "web" ? { flex: 1 } : null),
+                      },
+                    }}
+                  >
+                    <Stack.Screen name="(tabs)" />
+                    <Stack.Screen name="collection/[id]" />
+                  </Stack>
+                  <MiniPlayer />
+                  <CozyNav />
+                </GestureHandlerRootView>
+              </ChromeProvider>
             </PlayerProvider>
           </LibraryProvider>
         </OtaProvider>

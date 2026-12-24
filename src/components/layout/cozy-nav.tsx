@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { usePathname, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,9 +10,12 @@ import {
   SearchLeafIcon,
 } from "@/components/icons/kawaii-icons";
 import { webInteractiveStyle } from "@/lib/interactive";
-import { colors, fonts, shadows } from "@/lib/theme";
+import { useChrome } from "@/lib/layout/chrome-context";
+import { colors, fonts, layout, shadows } from "@/lib/theme";
 import { triggerSelectionUiHaptic } from "@/lib/ui-haptics";
 import { USE_NATIVE_DRIVER } from "@/lib/use-native-driver";
+
+const HIDE_SPRING = { damping: 22, stiffness: 280, mass: 0.85 };
 
 function isHomeRoute(pathname: string): boolean {
   const normalized = pathname.replace(/\/$/, "") || "/";
@@ -85,6 +88,8 @@ export function CozyNav() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const pathname = usePathname();
+  const chrome = useChrome();
+  const progress = useRef(new Animated.Value(0)).current;
 
   const homeActive = isHomeRoute(pathname);
   const searchActive = pathname.startsWith("/search");
@@ -94,6 +99,25 @@ export function CozyNav() {
     pathname.startsWith("/library") || pathname.startsWith("/collection");
 
   const bottomOffset = Math.max(insets.bottom, 10);
+  const visible = chrome?.visible ?? true;
+  const hiddenOffset = layout.navHeight + bottomOffset + 28;
+
+  useEffect(() => {
+    Animated.spring(progress, {
+      toValue: visible ? 0 : 1,
+      ...HIDE_SPRING,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+  }, [progress, visible]);
+
+  const translateY = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, hiddenOffset],
+  });
+  const scaleX = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0.78],
+  });
 
   return (
     <View
@@ -104,7 +128,14 @@ export function CozyNav() {
         Platform.OS === "web" ? ({ position: "fixed" } as object) : null,
       ]}
     >
-      <View style={[styles.pill, shadows.card]}>
+      <Animated.View
+        pointerEvents={visible ? "auto" : "none"}
+        style={[
+          styles.pill,
+          shadows.card,
+          { transform: [{ translateY }, { scaleX }] },
+        ]}
+      >
         <NavTab
           label="Inicio"
           active={homeActive}
@@ -135,7 +166,7 @@ export function CozyNav() {
           onPress={() => router.replace("/library")}
           icon={<BearCassetteIcon size={33} />}
         />
-      </View>
+      </Animated.View>
     </View>
   );
 }

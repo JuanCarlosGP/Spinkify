@@ -1,24 +1,50 @@
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef } from "react";
+import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { usePathname, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FastForward, Pause, Play } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
 import { webInteractiveStyle } from "@/lib/interactive";
+import { useChrome } from "@/lib/layout/chrome-context";
 import { usePlayer } from "@/lib/music/player-context";
-import { colors, fonts, layout, shadows } from "@/lib/theme";
+import { colors, fonts, layout } from "@/lib/theme";
 import { triggerUiHaptic } from "@/lib/ui-haptics";
+import { USE_NATIVE_DRIVER } from "@/lib/use-native-driver";
+
+const HIDE_SPRING = { damping: 22, stiffness: 280, mass: 0.85 };
 
 export function MiniPlayer() {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const router = useRouter();
+  const chrome = useChrome();
   const { currentTrack, playing, currentTime, duration, togglePlay, next } = usePlayer();
+  const progressAnim = useRef(new Animated.Value(0)).current;
+
+  const reveal = chrome?.reveal;
+  useEffect(() => {
+    if (currentTrack?.id) reveal?.();
+  }, [currentTrack?.id, reveal]);
+
+  const visible = Boolean(currentTrack) && !pathname.startsWith("/player") && (chrome?.visible ?? true);
+  const bottomOffset = layout.navHeight + Math.max(insets.bottom, 10) + 10;
+  const hiddenOffset = layout.miniPlayerHeight + bottomOffset + 32;
+
+  useEffect(() => {
+    Animated.spring(progressAnim, {
+      toValue: visible ? 0 : 1,
+      ...HIDE_SPRING,
+      useNativeDriver: USE_NATIVE_DRIVER,
+    }).start();
+  }, [progressAnim, visible]);
 
   if (!currentTrack || pathname.startsWith("/player")) return null;
 
   const progress = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
-  const bottomOffset =
-    layout.navHeight + Math.max(insets.bottom, 10) + 10;
+  const translateY = progressAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0, hiddenOffset],
+  });
 
   return (
     <View
@@ -29,7 +55,10 @@ export function MiniPlayer() {
         Platform.OS === "web" ? ({ position: "fixed" } as object) : null,
       ]}
     >
-      <View style={[styles.card, floatingShadow]}>
+      <Animated.View
+        pointerEvents={visible ? "auto" : "none"}
+        style={[styles.card, floatingShadow, { transform: [{ translateY }] }]}
+      >
         <View style={styles.row}>
           <Pressable
             accessibilityRole="button"
@@ -102,7 +131,7 @@ export function MiniPlayer() {
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${Math.round(progress * 100)}%` }]} />
         </View>
-      </View>
+      </Animated.View>
     </View>
   );
 }
