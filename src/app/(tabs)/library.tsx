@@ -487,12 +487,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.sageDeep,
   },
   chipsRow: {
-    gap: 8,
+    gap: 6,
     paddingVertical: 2,
   },
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
     borderRadius: 999,
     borderWidth: 1,
   },
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontFamily: fonts.sansSemiBold,
-    fontSize: 14,
+    fontSize: 13,
     color: colors.ink,
   },
   chipTextActive: {
