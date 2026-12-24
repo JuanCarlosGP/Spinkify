@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { Check, Trash2 } from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
@@ -35,7 +35,9 @@ export function PlaylistEditSheet({
   onSaved?: (playlist: Playlist) => void;
   onDeleted?: () => void;
 }) {
+  const { width } = useWindowDimensions();
   const { createPlaylist, updatePlaylist, deletePlaylist } = useLibrary();
+  const coverTileSize = Math.max(84, Math.min(118, Math.floor((width - 40 - 20 - 24) / 3)));
   const [name, setName] = useState("");
   const [subtitle, setSubtitle] = useState("");
   const [artKind, setArtKind] = useState<CozyArtKind>("lake");
@@ -92,7 +94,7 @@ export function PlaylistEditSheet({
   }
 
   return (
-    <BottomSheet open={open} onOpenChange={onOpenChange} viewportRatio={0.78}>
+    <BottomSheet open={open} onOpenChange={onOpenChange} viewportRatio={0.86}>
       <SheetScrollView contentContainerStyle={styles.content}>
         <View style={styles.previewRow}>
           <CozyCover artKind={artKind} size={64} radius={16} style={shadows.soft} />
@@ -130,11 +132,7 @@ export function PlaylistEditSheet({
 
         <View style={styles.field}>
           <Text style={type.label}>Carátula</Text>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.coversRow}
-          >
+          <View style={styles.coversGrid}>
             {COVERS.map((kind) => {
               const selected = artKind === kind;
               return (
@@ -151,11 +149,11 @@ export function PlaylistEditSheet({
                     webInteractiveStyle(),
                   ]}
                 >
-                  <CozyCover artKind={kind} size={60} radius={14} />
+                  <CozyCover artKind={kind} size={coverTileSize} radius={16} />
                 </Pressable>
               );
             })}
-          </ScrollView>
+          </View>
         </View>
 
         <Pressable
@@ -224,13 +222,15 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.ink,
   },
-  coversRow: {
+  coversGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 10,
     paddingVertical: 4,
   },
   coverOption: {
     padding: 3,
-    borderRadius: 17,
+    borderRadius: 19,
     borderWidth: 2,
     borderColor: "transparent",
   },
