@@ -1,7 +1,16 @@
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ChevronLeft, Pencil, Play, Plus, Shuffle } from "lucide-react-native";
+import {
+  ArrowUpDown,
+  ChevronDown,
+  ChevronLeft,
+  ChevronUp,
+  Pencil,
+  Play,
+  Plus,
+  Shuffle,
+} from "lucide-react-native";
 import { CozyCover } from "@/components/art/cozy-art";
 import { PlaylistAddTracksSheet } from "@/components/music/playlist-add-tracks-sheet";
 import { PlaylistEditSheet } from "@/components/music/playlist-edit-sheet";
@@ -17,11 +26,13 @@ import { triggerUiHaptic } from "@/lib/ui-haptics";
 export default function CollectionDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string; kind?: string }>();
-  const { albums, playlists, tracks, isFavorite, toggleFavorite } = useLibrary();
+  const { albums, playlists, tracks, isFavorite, toggleFavorite, moveTrackInPlaylist } =
+    useLibrary();
   const { currentTrack, playing, playTracks, playTrack, togglePlay } = usePlayer();
   const [actionTrack, setActionTrack] = useState<Track | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [addTracksOpen, setAddTracksOpen] = useState(false);
+  const [reordering, setReordering] = useState(false);
 
   const id = String(params.id ?? "");
   const kind = String(params.kind ?? "album");
@@ -159,12 +170,89 @@ export default function CollectionDetailScreen() {
             <Shuffle color={colors.ink} size={15} strokeWidth={1.85} />
             <Text style={styles.playText}>Aleatorio</Text>
           </Pressable>
+
+          {currentPlaylist?.id.startsWith("pl:") && detail.items.length > 1 ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={reordering ? "Terminar de ordenar" : "Ordenar canciones"}
+              onPress={() => {
+                triggerUiHaptic();
+                setReordering((prev) => !prev);
+              }}
+              style={[
+                styles.shuffleBtn,
+                reordering ? styles.reorderBtnActive : null,
+                shadows.soft,
+              ]}
+            >
+              <ArrowUpDown color={colors.ink} size={15} strokeWidth={1.9} />
+              <Text style={styles.playText}>{reordering ? "Listo" : "Ordenar"}</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
 
       <View style={styles.list}>
-        {detail.items.map((track) => {
+        {detail.items.map((track, idx) => {
           const active = currentTrack?.id === track.id;
+          if (reordering && currentPlaylist?.id.startsWith("pl:")) {
+            const canUp = idx > 0;
+            const canDown = idx < detail.items.length - 1;
+            return (
+              <View key={track.id} style={styles.reorderRow}>
+                <Text style={styles.reorderIndex}>{idx + 1}</Text>
+                <CozyCover
+                  coverUri={track.coverUri}
+                  artKind={track.artKind}
+                  size={44}
+                  radius={11}
+                />
+                <View style={styles.reorderMeta}>
+                  <Text numberOfLines={1} style={type.itemTitle}>
+                    {track.title}
+                  </Text>
+                  <Text numberOfLines={1} style={type.meta}>
+                    {track.artistName}
+                  </Text>
+                </View>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Subir ${track.title}`}
+                  disabled={!canUp}
+                  onPress={() => {
+                    if (!canUp) return;
+                    triggerUiHaptic();
+                    moveTrackInPlaylist(
+                      currentPlaylist.id,
+                      track.id,
+                      detail.items[idx - 1].id,
+                    );
+                  }}
+                  style={[styles.moveBtn, !canUp ? styles.moveBtnDisabled : null]}
+                >
+                  <ChevronUp color={colors.ink} size={17} strokeWidth={2.1} />
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Bajar ${track.title}`}
+                  disabled={!canDown}
+                  onPress={() => {
+                    if (!canDown) return;
+                    triggerUiHaptic();
+                    moveTrackInPlaylist(
+                      currentPlaylist.id,
+                      track.id,
+                      detail.items[idx + 1].id,
+                    );
+                  }}
+                  style={[styles.moveBtn, !canDown ? styles.moveBtnDisabled : null]}
+                >
+                  <ChevronDown color={colors.ink} size={17} strokeWidth={2.1} />
+                </Pressable>
+              </View>
+            );
+          }
+
           return (
             <TrackRow
               key={track.id}
@@ -275,6 +363,46 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sansBold,
     fontSize: 14,
     color: colors.ink,
+  },
+  reorderBtnActive: {
+    backgroundColor: colors.sageSoft,
+    borderColor: colors.sageDeep,
+  },
+  reorderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: colors.card,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  reorderIndex: {
+    width: 18,
+    textAlign: "center",
+    fontFamily: fonts.sansBold,
+    fontSize: 12.5,
+    color: colors.taupe,
+  },
+  reorderMeta: {
+    flex: 1,
+    minWidth: 0,
+    gap: 1,
+  },
+  moveBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: colors.creamWarm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  moveBtnDisabled: {
+    opacity: 0.35,
   },
   list: {
     gap: 4,

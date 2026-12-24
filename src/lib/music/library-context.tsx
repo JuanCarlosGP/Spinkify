@@ -75,6 +75,7 @@ type LibraryContextValue = {
   deletePlaylist: (playlistId: string) => void;
   addTrackToPlaylist: (playlistId: string, trackId: string) => void;
   removeTrackFromPlaylist: (playlistId: string, trackId: string) => void;
+  moveTrackInPlaylist: (playlistId: string, trackId: string, targetTrackId: string) => void;
   getLyrics: (track: Track) => string;
   saveLyrics: (trackId: string, text: string) => void;
   generateMissingCovers: () => Promise<{ updated: number; total: number }>;
@@ -317,6 +318,26 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
     [updatePersisted],
   );
 
+  const moveTrackInPlaylist = useCallback(
+    (playlistId: string, trackId: string, targetTrackId: string) => {
+      if (trackId === targetTrackId) return;
+      updatePersisted((prev) => ({
+        ...prev,
+        customPlaylists: prev.customPlaylists.map((pl) => {
+          if (pl.id !== playlistId) return pl;
+          const fromIdx = pl.trackIds.indexOf(trackId);
+          const toIdx = pl.trackIds.indexOf(targetTrackId);
+          if (fromIdx < 0 || toIdx < 0) return pl;
+          const nextIds = [...pl.trackIds];
+          const [moved] = nextIds.splice(fromIdx, 1);
+          nextIds.splice(toIdx, 0, moved);
+          return { ...pl, trackIds: nextIds };
+        }),
+      }));
+    },
+    [updatePersisted],
+  );
+
   const saveLyrics = useCallback(
     (trackId: string, text: string) => {
       updatePersisted((prev) => ({
@@ -460,6 +481,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       deletePlaylist,
       addTrackToPlaylist,
       removeTrackFromPlaylist,
+      moveTrackInPlaylist,
       getLyrics,
       saveLyrics,
       generateMissingCovers,
@@ -479,6 +501,7 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       getLyrics,
       isFavorite,
       missingCoverCount,
+      moveTrackInPlaylist,
       persisted.folders,
       persisted.includeDemo,
       persisted.userName,
