@@ -191,8 +191,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         {
           showSeekForward: false,
           showSeekBackward: false,
-          showNextTrack: true,
-          showPreviousTrack: true,
+          showNextTrack: false,
+          showPreviousTrack: false,
         } as Record<string, boolean>,
       );
     } catch {
