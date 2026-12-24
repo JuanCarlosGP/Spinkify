@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { Animated, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Animated, Platform, Pressable, StyleSheet, View } from "react-native";
 import { usePathname, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -11,7 +11,7 @@ import {
 } from "@/components/icons/kawaii-icons";
 import { webInteractiveStyle } from "@/lib/interactive";
 import { useChrome } from "@/lib/layout/chrome-context";
-import { colors, fonts, layout, shadows } from "@/lib/theme";
+import { colors, layout, shadows } from "@/lib/theme";
 import { triggerSelectionUiHaptic } from "@/lib/ui-haptics";
 import { USE_NATIVE_DRIVER } from "@/lib/use-native-driver";
 
@@ -72,12 +72,6 @@ function NavTab({
         ]}
       >
         <View style={styles.iconBox}>{icon}</View>
-        <Text
-          numberOfLines={1}
-          style={[styles.labelText, active ? styles.labelTextActive : null]}
-        >
-          {label}
-        </Text>
       </Animated.View>
     </Pressable>
   );
@@ -139,31 +133,31 @@ export function CozyNav() {
           label="Inicio"
           active={homeActive}
           onPress={() => router.replace("/")}
-          icon={<HomeHouseIcon size={33} />}
+          icon={<HomeHouseIcon size={40} />}
         />
         <NavTab
           label="Buscar"
           active={searchActive}
           onPress={() => router.replace("/search")}
-          icon={<SearchLeafIcon size={33} />}
+          icon={<SearchLeafIcon size={40} />}
         />
         <NavTab
           label="Reproductor"
           active={playerActive}
           onPress={() => router.replace("/player")}
-          icon={<HeadphonesNoteIcon size={33} />}
+          icon={<HeadphonesNoteIcon size={40} />}
         />
         <NavTab
           label="Favoritos"
           active={favoritesActive}
           onPress={() => router.replace("/favorites")}
-          icon={<HeartFlowerIcon size={33} />}
+          icon={<HeartFlowerIcon size={40} />}
         />
         <NavTab
           label="Mi Música"
           active={libraryActive}
           onPress={() => router.replace("/library")}
-          icon={<BearCassetteIcon size={33} />}
+          icon={<BearCassetteIcon size={40} />}
         />
       </Animated.View>
     </View>
@@ -197,31 +191,20 @@ const styles = StyleSheet.create({
   tabCard: {
     width: "100%",
     maxWidth: 74,
-    paddingVertical: 6,
+    paddingVertical: 8,
     paddingHorizontal: 4,
     borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
-    gap: 2,
     position: "relative",
   },
   tabCardActive: {
     backgroundColor: "#D1E4D6",
   },
   iconBox: {
-    width: 36,
-    height: 33,
+    width: 44,
+    height: 42,
     alignItems: "center",
     justifyContent: "center",
-  },
-  labelText: {
-    fontFamily: fonts.sansSemiBold,
-    fontSize: 10,
-    lineHeight: 13,
-    color: colors.inkSoft,
-  },
-  labelTextActive: {
-    fontFamily: fonts.sansBold,
-    color: colors.ink,
   },
 });
