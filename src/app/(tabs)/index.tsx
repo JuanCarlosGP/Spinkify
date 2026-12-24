@@ -46,6 +46,12 @@ export default function HomeScreen() {
   const dailyQuote = getDailyQuote(quoteOffset);
   const dayPhase =
     hour >= 6 && hour < 13 ? "morning" : hour >= 13 && hour < 20 ? "afternoon" : "night";
+  const mixTitle =
+    dayPhase === "morning"
+      ? "Mix de la Mañana"
+      : dayPhase === "afternoon"
+        ? "Mix de la Tarde"
+        : "Mix de la Noche";
 
   const morningMix =
     recentTracks.length > 0 ? recentTracks.slice(0, 24) : tracks.slice(0, 24);
@@ -149,7 +155,7 @@ export default function HomeScreen() {
         <Text style={type.sectionTitle}>Para ti hoy</Text>
         <View style={[styles.heroCard, shadows.card]}>
           <View style={styles.heroLeft}>
-            <Text style={styles.heroTitle}>Mix de la Mañana</Text>
+            <Text style={styles.heroTitle}>{mixTitle}</Text>
             <Text style={styles.heroSub}>
               Vuelve a escuchar tus últimas canciones
             </Text>
@@ -175,7 +181,7 @@ export default function HomeScreen() {
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Abrir Mix de la Mañana"
+            accessibilityLabel={`Abrir ${mixTitle}`}
             onPress={() => {
               triggerUiHaptic();
               if (morningMix.length > 0) {
