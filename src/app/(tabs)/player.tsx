@@ -19,7 +19,6 @@ import { CozyCover } from "@/components/art/cozy-art";
 import {
   BearPlayPauseIcon,
   HeartIcon,
-  MusicNotesMiniIcon,
   NextTrackIcon,
   NotebookMusicIcon,
   PrevTrackIcon,
@@ -131,13 +130,6 @@ export default function PlayerScreen() {
         >
           <ChevronLeft color={colors.ink} size={22} strokeWidth={2} />
         </Pressable>
-
-        <View style={styles.headerCenter}>
-          <Text style={styles.headerTitle}>Reproduciendo</Text>
-          <View style={styles.headerNotes}>
-            <MusicNotesMiniIcon size={20} />
-          </View>
-        </View>
 
         <Pressable
           accessibilityRole="button"
