@@ -1,6 +1,6 @@
 {
   "name": "spinkify",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Aplicación Android personal construida con Expo SDK 54 y Expo Router.",
   "engines": {

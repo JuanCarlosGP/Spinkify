@@ -1,5 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { Download, RefreshCw, Sparkles, Trash2 } from "lucide-react-native";
+import { ActivityIndicator, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { Download, RefreshCw, Share2, Sparkles, Trash2 } from "lucide-react-native";
 import { BellIcon, FolderMusicIcon } from "@/components/icons/kawaii-icons";
 import { BottomSheet } from "@/components/layout/bottom-sheet";
 import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
@@ -127,11 +127,39 @@ export function NotificationsSheet({
             </Pressable>
           ) : null}
 
-          <Text style={styles.pushHint}>
-            {pushToken
-              ? `Push activo (${pushToken.slice(0, 26)}…)`
-              : "Push remoto en segundo plano: añade google-services.json cuando configures Firebase."}
-          </Text>
+          {pushToken ? (
+            <View style={styles.tokenBox}>
+              <View style={styles.cardTop}>
+                <Text style={styles.pushHint}>Push activo (toca para compartir token)</Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    triggerUiHaptic();
+                    if (Platform.OS === "web" && typeof navigator !== "undefined" && navigator.clipboard) {
+                      void navigator.clipboard.writeText(pushToken).catch(() => {});
+                      return;
+                    }
+                    void Share.share({ message: pushToken }).catch(() => {});
+                  }}
+                  style={({ pressed }) => [
+                    styles.checkBtn,
+                    webInteractiveStyle(),
+                    { opacity: pressed ? 0.7 : 1 },
+                  ]}
+                >
+                  <Share2 color={colors.ink} size={13} strokeWidth={2} />
+                  <Text style={styles.checkText}>Token</Text>
+                </Pressable>
+              </View>
+              <Text selectable style={styles.pushTokenText}>
+                {pushToken}
+              </Text>
+            </View>
+          ) : (
+            <Text style={styles.pushHint}>
+              Push remoto en segundo plano: añade google-services.json cuando configures Firebase.
+            </Text>
+          )}
         </View>
 
         {/* Estado de carpetas locales */}
@@ -283,6 +311,21 @@ const styles = StyleSheet.create({
     fontFamily: fonts.sans,
     fontSize: 11.5,
     color: colors.taupe,
+  },
+  tokenBox: {
+    gap: 6,
+    paddingTop: 4,
+  },
+  pushTokenText: {
+    fontFamily: fonts.sansSemiBold,
+    fontSize: 11,
+    color: colors.ink,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
   },
   folderRow: {
     flexDirection: "row",

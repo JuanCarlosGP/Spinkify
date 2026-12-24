@@ -28,7 +28,7 @@ export default {
     newArchEnabled: true,
     android: {
       package: process.env.SPINKIFY_ANDROID_PACKAGE || "app.spinkify.mobile",
-      versionCode: 2,
+      versionCode: 3,
       softwareKeyboardLayoutMode: "resize",
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",

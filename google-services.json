@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "529084772716",
+    "project_id": "spinkfy",
+    "storage_bucket": "spinkfy.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:529084772716:android:5695a0cde0258df1024349",
+        "android_client_info": {
+          "package_name": "app.spinkify.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD1c_IX57AoOzQ26dab5xJ9smo7st_3tNE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
