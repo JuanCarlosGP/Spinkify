@@ -71,7 +71,6 @@ function NavTab({
           { transform: [{ scale }] },
         ]}
       >
-        {active ? <View style={styles.activeDot} /> : null}
         <View style={styles.iconBox}>{icon}</View>
         <Text
           numberOfLines={1}
@@ -208,15 +207,6 @@ const styles = StyleSheet.create({
   },
   tabCardActive: {
     backgroundColor: "#D1E4D6",
-  },
-  activeDot: {
-    position: "absolute",
-    top: 6,
-    right: 7,
-    width: 7,
-    height: 7,
-    borderRadius: 999,
-    backgroundColor: "#94BD9F",
   },
   iconBox: {
     width: 36,
