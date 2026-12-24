@@ -12,9 +12,8 @@ import {
   SparkleStarIcon,
   SunIcon,
 } from "@/components/icons/kawaii-icons";
-import { BottomSheet } from "@/components/layout/bottom-sheet";
-import { SheetScrollView } from "@/components/layout/sheet-scroll-view";
 import { FoldersSheet } from "@/components/music/folders-sheet";
+import { NotificationsSheet } from "@/components/music/notifications-sheet";
 import { TrackActionsSheet } from "@/components/music/track-actions-sheet";
 import { TrackRow } from "@/components/music/track-row";
 import { Screen } from "@/components/ui/screen";
@@ -23,6 +22,7 @@ import { webInteractiveStyle } from "@/lib/interactive";
 import { getDailyQuote } from "@/lib/music/daily-quotes";
 import { useLibrary } from "@/lib/music/library-context";
 import { usePlayer } from "@/lib/music/player-context";
+import { useOta } from "@/lib/ota/ota-context";
 import type { Track } from "@/lib/music/types";
 import { colors, fonts, shadows, type } from "@/lib/theme";
 import { triggerUiHaptic } from "@/lib/ui-haptics";
@@ -30,10 +30,10 @@ import { triggerUiHaptic } from "@/lib/ui-haptics";
 export default function HomeScreen() {
   const router = useRouter();
   const { folders, tracks, playlists, recentTracks } = useLibrary();
+  const { unreadCount, markAllRead } = useOta();
   const { currentTrack, playing, playTracks, playTrack, togglePlay } = usePlayer();
   const [foldersOpen, setFoldersOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifRead, setNotifRead] = useState(false);
   const [quoteOffset, setQuoteOffset] = useState(0);
   const [hour, setHour] = useState(() => new Date().getHours());
   const [actionTrack, setActionTrack] = useState<Track | null>(null);
@@ -76,12 +76,12 @@ export default function HomeScreen() {
               accessibilityLabel="Avisos y estado de carpetas"
               onPress={() => {
                 triggerUiHaptic();
-                setNotifRead(true);
+                markAllRead();
                 setNotifOpen(true);
               }}
               style={({ pressed }) => [styles.bellBtn, webInteractiveStyle(), { opacity: pressed ? 0.78 : 1 }]}
             >
-              <BellIcon size={24} unread={!notifRead && folders.length === 0} />
+              <BellIcon size={24} unread={unreadCount > 0 || folders.length === 0} />
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -312,27 +312,11 @@ export default function HomeScreen() {
 
       <FoldersSheet open={foldersOpen} onOpenChange={setFoldersOpen} />
       <TrackActionsSheet track={actionTrack} onClose={() => setActionTrack(null)} />
-
-      <BottomSheet open={notifOpen} onOpenChange={setNotifOpen} viewportRatio={0.45}>
-        <SheetScrollView contentContainerStyle={styles.notifContent}>
-          <Text style={type.sectionTitle}>Tu biblioteca local</Text>
-          <Text style={type.body}>
-            {folders.length === 0
-              ? "Todavía no vinculaste carpetas del teléfono. Pulsa el botón de abajo para elegir tu carpeta de música en Android y cargar tus canciones."
-              : `Tienes ${folders.length} carpeta(s) conectada(s) con ${tracks.length} canciones listas para escuchar sin conexión.`}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => {
-              setNotifOpen(false);
-              setFoldersOpen(true);
-            }}
-            style={styles.notifBtn}
-          >
-            <Text style={styles.notifBtnText}>Gestionar carpetas</Text>
-          </Pressable>
-        </SheetScrollView>
-      </BottomSheet>
+      <NotificationsSheet
+        open={notifOpen}
+        onOpenChange={setNotifOpen}
+        onOpenFolders={() => setFoldersOpen(true)}
+      />
     </Screen>
   );
 }

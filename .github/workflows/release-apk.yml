@@ -83,3 +83,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/publish-github-apk.mjs Spinkify.apk "${{ steps.bump.outputs.version }}" "${{ steps.bump.outputs.versionCode }}" "${{ inputs.notes }}"
+
+      - name: Notify devices
+        continue-on-error: true
+        env:
+          EXPO_PUSH_TOKEN: ${{ secrets.EXPO_PUSH_TOKEN }}
+          EXPO_PUSH_TOKENS: ${{ secrets.EXPO_PUSH_TOKENS }}
+        run: node scripts/notify-ota.mjs apk

@@ -16,6 +16,7 @@ import { CozyNav } from "@/components/layout/cozy-nav";
 import { MiniPlayer } from "@/components/layout/mini-player";
 import { LibraryProvider } from "@/lib/music/library-context";
 import { PlayerProvider } from "@/lib/music/player-context";
+import { OtaProvider } from "@/lib/ota/ota-context";
 import { SettingsProvider } from "@/lib/settings/settings-context";
 import { colors } from "@/lib/theme";
 
@@ -49,28 +50,30 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <SettingsProvider>
-        <LibraryProvider>
-          <PlayerProvider>
-            <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.cream }}>
-              <StatusBar style="dark" />
-              <Stack
-                screenOptions={{
-                  headerShown: false,
-                  contentStyle: {
-                    backgroundColor: colors.cream,
-                    elevation: 0,
-                    ...(Platform.OS === "web" ? { flex: 1 } : null),
-                  },
-                }}
-              >
-                <Stack.Screen name="(tabs)" />
-                <Stack.Screen name="collection/[id]" />
-              </Stack>
-              <MiniPlayer />
-              <CozyNav />
-            </GestureHandlerRootView>
-          </PlayerProvider>
-        </LibraryProvider>
+        <OtaProvider>
+          <LibraryProvider>
+            <PlayerProvider>
+              <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.cream }}>
+                <StatusBar style="dark" />
+                <Stack
+                  screenOptions={{
+                    headerShown: false,
+                    contentStyle: {
+                      backgroundColor: colors.cream,
+                      elevation: 0,
+                      ...(Platform.OS === "web" ? { flex: 1 } : null),
+                    },
+                  }}
+                >
+                  <Stack.Screen name="(tabs)" />
+                  <Stack.Screen name="collection/[id]" />
+                </Stack>
+                <MiniPlayer />
+                <CozyNav />
+              </GestureHandlerRootView>
+            </PlayerProvider>
+          </LibraryProvider>
+        </OtaProvider>
       </SettingsProvider>
     </SafeAreaProvider>
   );
